@@ -1,0 +1,47 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace Oralink.DTOs
+{
+    public class CreatePatientFileDto
+    {
+        [Required]
+        [StringLength(100)]
+        public string PatientName { get; set; }
+
+        [Required]
+        public string Gender { get; set; }
+        public string MaritalStatus { get; set; }
+        public DateTime? BirthDate { get; set; }
+        public string Occupation { get; set; }
+        public string Address { get; set; }
+        [Phone]
+        public string Phone { get; set; }
+
+        public string Department { get; set; }
+        public string PhysicianName { get; set; }
+        public string PhysicianPhone { get; set; }
+        public string ReasonForVisit { get; set; }
+        public string ChiefComplaint { get; set; }
+
+        public string Onset { get; set; }
+        public string Course { get; set; }
+        public string Severity { get; set; }
+        public string Distribution { get; set; }
+        public string PrecipitatingFactors { get; set; }
+        public string RelievingFactors { get; set; }
+        public string LocationAndRadiation { get; set; }
+        public string AssociatedSymptoms { get; set; }
+        public string PreviousTreatment { get; set; }
+        public DateTime? LastVisit { get; set; }
+
+        public string PrePatientImage { get; set; }
+        public string PostPatientImage { get; set; }
+        public string XRay { get; set; }
+
+        public string DepartmentData { get; set; }  // JSON
+        public string MedicalHistory { get; set; }  // JSON
+        public string DentalHistory { get; set; }   // JSON
+
+        public bool IsSubmitted { get; set; }       // حالة إرسال الملف
+    }
+}
