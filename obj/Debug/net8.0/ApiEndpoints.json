@@ -24,25 +24,164 @@
     "Order": 0,
     "Parameters": [
       {
-        "Name": "dto",
-        "Type": "Oralink.DTOs.CreatePatientFileDto",
-        "IsRequired": true
-      }
-    ],
-    "ReturnTypes": []
-  },
-  {
-    "ContainingType": "Oralink.Controllers.PatientFilesController",
-    "Method": "GetById",
-    "RelativePath": "api/patient-files/{fileId}",
-    "HttpMethod": "GET",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
+        "Name": "PatientName",
+        "Type": "System.String",
+        "IsRequired": false
+      },
       {
-        "Name": "fileId",
-        "Type": "System.Int64",
-        "IsRequired": true
+        "Name": "Gender",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "MaritalStatus",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "BirthDate",
+        "Type": "System.Nullable\u00601[[System.DateTime, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "Occupation",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Address",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Phone",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Department",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "PhysicianName",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "PhysicianPhone",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "ReasonForVisit",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "ChiefComplaint",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Onset",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Course",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Severity",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Distribution",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "PrecipitatingFactors",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "RelievingFactors",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "LocationAndRadiation",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "AssociatedSymptoms",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "PreviousTreatment",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "LastVisit",
+        "Type": "System.Nullable\u00601[[System.DateTime, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "PrePatientImage",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "PostPatientImage",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "XRay",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "DepartmentData",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "MedicalHistory",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "DentalHistory",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "IsSubmitted",
+        "Type": "System.Boolean",
+        "IsRequired": false
+      },
+      {
+        "Name": "prePatientImageFile",
+        "Type": "Microsoft.AspNetCore.Http.IFormFile",
+        "IsRequired": false
+      },
+      {
+        "Name": "postPatientImageFile",
+        "Type": "Microsoft.AspNetCore.Http.IFormFile",
+        "IsRequired": false
+      },
+      {
+        "Name": "xRayFile",
+        "Type": "Microsoft.AspNetCore.Http.IFormFile",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": []
@@ -61,8 +200,174 @@
         "IsRequired": true
       },
       {
-        "Name": "dto",
-        "Type": "Oralink.DTOs.UpdatePatientFileDto",
+        "Name": "PatientName",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Gender",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "MaritalStatus",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "BirthDate",
+        "Type": "System.Nullable\u00601[[System.DateTime, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "Occupation",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Address",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Phone",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Department",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "PhysicianName",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "PhysicianPhone",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "LastVisit",
+        "Type": "System.Nullable\u00601[[System.DateTime, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "ReasonForVisit",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "ChiefComplaint",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Onset",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Course",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Severity",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Distribution",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "PrecipitatingFactors",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "RelievingFactors",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "LocationAndRadiation",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "AssociatedSymptoms",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "PreviousTreatment",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "PrePatientImage",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "PostPatientImage",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "XRay",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "MedicalHistory",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "DentalHistory",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "DepartmentData",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "prePatientImageFile",
+        "Type": "Microsoft.AspNetCore.Http.IFormFile",
+        "IsRequired": false
+      },
+      {
+        "Name": "postPatientImageFile",
+        "Type": "Microsoft.AspNetCore.Http.IFormFile",
+        "IsRequired": false
+      },
+      {
+        "Name": "xRayFile",
+        "Type": "Microsoft.AspNetCore.Http.IFormFile",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Oralink.Controllers.PatientFilesController",
+    "Method": "GetById",
+    "RelativePath": "api/patient-files/{fileId}",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "fileId",
+        "Type": "System.Int64",
         "IsRequired": true
       }
     ],

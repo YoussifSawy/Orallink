@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Oralink")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0131613212499fc15aef3dd2404ba30ccbcf905e")]
 [assembly: System.Reflection.AssemblyProductAttribute("Oralink")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Oralink")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

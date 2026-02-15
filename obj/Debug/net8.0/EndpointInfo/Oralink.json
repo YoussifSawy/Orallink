@@ -43,19 +43,217 @@
         ],
         "requestBody": {
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/CreatePatientFileDto"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreatePatientFileDto"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreatePatientFileDto"
+                "required": [
+                  "Gender",
+                  "PatientName"
+                ],
+                "type": "object",
+                "properties": {
+                  "PatientName": {
+                    "maxLength": 100,
+                    "minLength": 0,
+                    "type": "string"
+                  },
+                  "Gender": {
+                    "type": "string"
+                  },
+                  "MaritalStatus": {
+                    "type": "string"
+                  },
+                  "BirthDate": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "Occupation": {
+                    "type": "string"
+                  },
+                  "Address": {
+                    "type": "string"
+                  },
+                  "Phone": {
+                    "type": "string",
+                    "format": "tel"
+                  },
+                  "Department": {
+                    "type": "string"
+                  },
+                  "PhysicianName": {
+                    "type": "string"
+                  },
+                  "PhysicianPhone": {
+                    "type": "string"
+                  },
+                  "ReasonForVisit": {
+                    "type": "string"
+                  },
+                  "ChiefComplaint": {
+                    "type": "string"
+                  },
+                  "Onset": {
+                    "type": "string"
+                  },
+                  "Course": {
+                    "type": "string"
+                  },
+                  "Severity": {
+                    "type": "string"
+                  },
+                  "Distribution": {
+                    "type": "string"
+                  },
+                  "PrecipitatingFactors": {
+                    "type": "string"
+                  },
+                  "RelievingFactors": {
+                    "type": "string"
+                  },
+                  "LocationAndRadiation": {
+                    "type": "string"
+                  },
+                  "AssociatedSymptoms": {
+                    "type": "string"
+                  },
+                  "PreviousTreatment": {
+                    "type": "string"
+                  },
+                  "LastVisit": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "PrePatientImage": {
+                    "type": "string"
+                  },
+                  "PostPatientImage": {
+                    "type": "string"
+                  },
+                  "XRay": {
+                    "type": "string"
+                  },
+                  "DepartmentData": {
+                    "type": "string"
+                  },
+                  "MedicalHistory": {
+                    "type": "string"
+                  },
+                  "DentalHistory": {
+                    "type": "string"
+                  },
+                  "IsSubmitted": {
+                    "type": "boolean"
+                  },
+                  "prePatientImageFile": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "postPatientImageFile": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "xRayFile": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              },
+              "encoding": {
+                "PatientName": {
+                  "style": "form"
+                },
+                "Gender": {
+                  "style": "form"
+                },
+                "MaritalStatus": {
+                  "style": "form"
+                },
+                "BirthDate": {
+                  "style": "form"
+                },
+                "Occupation": {
+                  "style": "form"
+                },
+                "Address": {
+                  "style": "form"
+                },
+                "Phone": {
+                  "style": "form"
+                },
+                "Department": {
+                  "style": "form"
+                },
+                "PhysicianName": {
+                  "style": "form"
+                },
+                "PhysicianPhone": {
+                  "style": "form"
+                },
+                "ReasonForVisit": {
+                  "style": "form"
+                },
+                "ChiefComplaint": {
+                  "style": "form"
+                },
+                "Onset": {
+                  "style": "form"
+                },
+                "Course": {
+                  "style": "form"
+                },
+                "Severity": {
+                  "style": "form"
+                },
+                "Distribution": {
+                  "style": "form"
+                },
+                "PrecipitatingFactors": {
+                  "style": "form"
+                },
+                "RelievingFactors": {
+                  "style": "form"
+                },
+                "LocationAndRadiation": {
+                  "style": "form"
+                },
+                "AssociatedSymptoms": {
+                  "style": "form"
+                },
+                "PreviousTreatment": {
+                  "style": "form"
+                },
+                "LastVisit": {
+                  "style": "form"
+                },
+                "PrePatientImage": {
+                  "style": "form"
+                },
+                "PostPatientImage": {
+                  "style": "form"
+                },
+                "XRay": {
+                  "style": "form"
+                },
+                "DepartmentData": {
+                  "style": "form"
+                },
+                "MedicalHistory": {
+                  "style": "form"
+                },
+                "DentalHistory": {
+                  "style": "form"
+                },
+                "IsSubmitted": {
+                  "style": "form"
+                },
+                "prePatientImageFile": {
+                  "style": "form"
+                },
+                "postPatientImageFile": {
+                  "style": "form"
+                },
+                "xRayFile": {
+                  "style": "form"
+                }
               }
             }
           }
@@ -67,40 +265,7 @@
         }
       }
     },
-    "/api/patient-files/my-files": {
-      "get": {
-        "tags": [
-          "PatientFiles"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
     "/api/patient-files/{fileId}": {
-      "get": {
-        "tags": [
-          "PatientFiles"
-        ],
-        "parameters": [
-          {
-            "name": "fileId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      },
       "put": {
         "tags": [
           "PatientFiles"
@@ -118,23 +283,241 @@
         ],
         "requestBody": {
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/UpdatePatientFileDto"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdatePatientFileDto"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdatePatientFileDto"
+                "type": "object",
+                "properties": {
+                  "PatientName": {
+                    "type": "string"
+                  },
+                  "Gender": {
+                    "type": "string"
+                  },
+                  "MaritalStatus": {
+                    "type": "string"
+                  },
+                  "BirthDate": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "Occupation": {
+                    "type": "string"
+                  },
+                  "Address": {
+                    "type": "string"
+                  },
+                  "Phone": {
+                    "type": "string"
+                  },
+                  "Department": {
+                    "type": "string"
+                  },
+                  "PhysicianName": {
+                    "type": "string"
+                  },
+                  "PhysicianPhone": {
+                    "type": "string"
+                  },
+                  "LastVisit": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "ReasonForVisit": {
+                    "type": "string"
+                  },
+                  "ChiefComplaint": {
+                    "type": "string"
+                  },
+                  "Onset": {
+                    "type": "string"
+                  },
+                  "Course": {
+                    "type": "string"
+                  },
+                  "Severity": {
+                    "type": "string"
+                  },
+                  "Distribution": {
+                    "type": "string"
+                  },
+                  "PrecipitatingFactors": {
+                    "type": "string"
+                  },
+                  "RelievingFactors": {
+                    "type": "string"
+                  },
+                  "LocationAndRadiation": {
+                    "type": "string"
+                  },
+                  "AssociatedSymptoms": {
+                    "type": "string"
+                  },
+                  "PreviousTreatment": {
+                    "type": "string"
+                  },
+                  "PrePatientImage": {
+                    "type": "string"
+                  },
+                  "PostPatientImage": {
+                    "type": "string"
+                  },
+                  "XRay": {
+                    "type": "string"
+                  },
+                  "MedicalHistory": {
+                    "type": "string"
+                  },
+                  "DentalHistory": {
+                    "type": "string"
+                  },
+                  "DepartmentData": {
+                    "type": "string"
+                  },
+                  "prePatientImageFile": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "postPatientImageFile": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "xRayFile": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              },
+              "encoding": {
+                "PatientName": {
+                  "style": "form"
+                },
+                "Gender": {
+                  "style": "form"
+                },
+                "MaritalStatus": {
+                  "style": "form"
+                },
+                "BirthDate": {
+                  "style": "form"
+                },
+                "Occupation": {
+                  "style": "form"
+                },
+                "Address": {
+                  "style": "form"
+                },
+                "Phone": {
+                  "style": "form"
+                },
+                "Department": {
+                  "style": "form"
+                },
+                "PhysicianName": {
+                  "style": "form"
+                },
+                "PhysicianPhone": {
+                  "style": "form"
+                },
+                "LastVisit": {
+                  "style": "form"
+                },
+                "ReasonForVisit": {
+                  "style": "form"
+                },
+                "ChiefComplaint": {
+                  "style": "form"
+                },
+                "Onset": {
+                  "style": "form"
+                },
+                "Course": {
+                  "style": "form"
+                },
+                "Severity": {
+                  "style": "form"
+                },
+                "Distribution": {
+                  "style": "form"
+                },
+                "PrecipitatingFactors": {
+                  "style": "form"
+                },
+                "RelievingFactors": {
+                  "style": "form"
+                },
+                "LocationAndRadiation": {
+                  "style": "form"
+                },
+                "AssociatedSymptoms": {
+                  "style": "form"
+                },
+                "PreviousTreatment": {
+                  "style": "form"
+                },
+                "PrePatientImage": {
+                  "style": "form"
+                },
+                "PostPatientImage": {
+                  "style": "form"
+                },
+                "XRay": {
+                  "style": "form"
+                },
+                "MedicalHistory": {
+                  "style": "form"
+                },
+                "DentalHistory": {
+                  "style": "form"
+                },
+                "DepartmentData": {
+                  "style": "form"
+                },
+                "prePatientImageFile": {
+                  "style": "form"
+                },
+                "postPatientImageFile": {
+                  "style": "form"
+                },
+                "xRayFile": {
+                  "style": "form"
+                }
               }
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "PatientFiles"
+        ],
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/patient-files/my-files": {
+      "get": {
+        "tags": [
+          "PatientFiles"
+        ],
         "responses": {
           "200": {
             "description": "OK"
@@ -168,135 +551,6 @@
   },
   "components": {
     "schemas": {
-      "CreatePatientFileDto": {
-        "required": [
-          "gender",
-          "patientName"
-        ],
-        "type": "object",
-        "properties": {
-          "patientName": {
-            "maxLength": 100,
-            "minLength": 0,
-            "type": "string"
-          },
-          "gender": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "maritalStatus": {
-            "type": "string",
-            "nullable": true
-          },
-          "birthDate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "occupation": {
-            "type": "string",
-            "nullable": true
-          },
-          "address": {
-            "type": "string",
-            "nullable": true
-          },
-          "phone": {
-            "type": "string",
-            "format": "tel",
-            "nullable": true
-          },
-          "department": {
-            "type": "string",
-            "nullable": true
-          },
-          "physicianName": {
-            "type": "string",
-            "nullable": true
-          },
-          "physicianPhone": {
-            "type": "string",
-            "nullable": true
-          },
-          "reasonForVisit": {
-            "type": "string",
-            "nullable": true
-          },
-          "chiefComplaint": {
-            "type": "string",
-            "nullable": true
-          },
-          "onset": {
-            "type": "string",
-            "nullable": true
-          },
-          "course": {
-            "type": "string",
-            "nullable": true
-          },
-          "severity": {
-            "type": "string",
-            "nullable": true
-          },
-          "distribution": {
-            "type": "string",
-            "nullable": true
-          },
-          "precipitatingFactors": {
-            "type": "string",
-            "nullable": true
-          },
-          "relievingFactors": {
-            "type": "string",
-            "nullable": true
-          },
-          "locationAndRadiation": {
-            "type": "string",
-            "nullable": true
-          },
-          "associatedSymptoms": {
-            "type": "string",
-            "nullable": true
-          },
-          "previousTreatment": {
-            "type": "string",
-            "nullable": true
-          },
-          "lastVisit": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "prePatientImage": {
-            "type": "string",
-            "nullable": true
-          },
-          "postPatientImage": {
-            "type": "string",
-            "nullable": true
-          },
-          "xRay": {
-            "type": "string",
-            "nullable": true
-          },
-          "departmentData": {
-            "type": "string",
-            "nullable": true
-          },
-          "medicalHistory": {
-            "type": "string",
-            "nullable": true
-          },
-          "dentalHistory": {
-            "type": "string",
-            "nullable": true
-          },
-          "isSubmitted": {
-            "type": "boolean"
-          }
-        },
-        "additionalProperties": false
-      },
       "LoginRequestDTO": {
         "type": "object",
         "properties": {
@@ -305,126 +559,6 @@
             "nullable": true
           },
           "password": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "UpdatePatientFileDto": {
-        "type": "object",
-        "properties": {
-          "patientName": {
-            "type": "string",
-            "nullable": true
-          },
-          "gender": {
-            "type": "string",
-            "nullable": true
-          },
-          "maritalStatus": {
-            "type": "string",
-            "nullable": true
-          },
-          "birthDate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "occupation": {
-            "type": "string",
-            "nullable": true
-          },
-          "address": {
-            "type": "string",
-            "nullable": true
-          },
-          "phone": {
-            "type": "string",
-            "nullable": true
-          },
-          "department": {
-            "type": "string",
-            "nullable": true
-          },
-          "physicianName": {
-            "type": "string",
-            "nullable": true
-          },
-          "physicianPhone": {
-            "type": "string",
-            "nullable": true
-          },
-          "lastVisit": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "reasonForVisit": {
-            "type": "string",
-            "nullable": true
-          },
-          "chiefComplaint": {
-            "type": "string",
-            "nullable": true
-          },
-          "onset": {
-            "type": "string",
-            "nullable": true
-          },
-          "course": {
-            "type": "string",
-            "nullable": true
-          },
-          "severity": {
-            "type": "string",
-            "nullable": true
-          },
-          "distribution": {
-            "type": "string",
-            "nullable": true
-          },
-          "precipitatingFactors": {
-            "type": "string",
-            "nullable": true
-          },
-          "relievingFactors": {
-            "type": "string",
-            "nullable": true
-          },
-          "locationAndRadiation": {
-            "type": "string",
-            "nullable": true
-          },
-          "associatedSymptoms": {
-            "type": "string",
-            "nullable": true
-          },
-          "previousTreatment": {
-            "type": "string",
-            "nullable": true
-          },
-          "prePatientImage": {
-            "type": "string",
-            "nullable": true
-          },
-          "postPatientImage": {
-            "type": "string",
-            "nullable": true
-          },
-          "xRay": {
-            "type": "string",
-            "nullable": true
-          },
-          "medicalHistory": {
-            "type": "string",
-            "nullable": true
-          },
-          "dentalHistory": {
-            "type": "string",
-            "nullable": true
-          },
-          "departmentData": {
             "type": "string",
             "nullable": true
           }

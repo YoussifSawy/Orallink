@@ -3,6 +3,10 @@
   "WorkspaceRootPath": "D:\\projects\\Oralink\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{DEB9A732-BF63-4E59-A3E7-C6A624404825}|Oralink.csproj|d:\\projects\\oralink\\controllers\\patientfilecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{DEB9A732-BF63-4E59-A3E7-C6A624404825}|Oralink.csproj|solutionrelative:controllers\\patientfilecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{DEB9A732-BF63-4E59-A3E7-C6A624404825}|Oralink.csproj|d:\\projects\\oralink\\dtos\\updatepatientfiledto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{DEB9A732-BF63-4E59-A3E7-C6A624404825}|Oralink.csproj|solutionrelative:dtos\\updatepatientfiledto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
@@ -15,8 +19,8 @@
       "RelativeMoniker": "D:0:0:{DEB9A732-BF63-4E59-A3E7-C6A624404825}|Oralink.csproj|solutionrelative:dtos\\createpatientfiledto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{DEB9A732-BF63-4E59-A3E7-C6A624404825}|Oralink.csproj|d:\\projects\\oralink\\controllers\\patientfilecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{DEB9A732-BF63-4E59-A3E7-C6A624404825}|Oralink.csproj|solutionrelative:controllers\\patientfilecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{DEB9A732-BF63-4E59-A3E7-C6A624404825}|Oralink.csproj|d:\\projects\\oralink\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{DEB9A732-BF63-4E59-A3E7-C6A624404825}|Oralink.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{DEB9A732-BF63-4E59-A3E7-C6A624404825}|Oralink.csproj|d:\\projects\\oralink\\models\\patientfile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -25,10 +29,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{DEB9A732-BF63-4E59-A3E7-C6A624404825}|Oralink.csproj|d:\\projects\\oralink\\controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{DEB9A732-BF63-4E59-A3E7-C6A624404825}|Oralink.csproj|solutionrelative:controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{DEB9A732-BF63-4E59-A3E7-C6A624404825}|Oralink.csproj|d:\\projects\\oralink\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{DEB9A732-BF63-4E59-A3E7-C6A624404825}|Oralink.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{DEB9A732-BF63-4E59-A3E7-C6A624404825}|Oralink.csproj|d:\\projects\\oralink\\services\\patientfileservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -49,10 +49,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{DEB9A732-BF63-4E59-A3E7-C6A624404825}|Oralink.csproj|d:\\projects\\oralink\\models\\user.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{DEB9A732-BF63-4E59-A3E7-C6A624404825}|Oralink.csproj|solutionrelative:models\\user.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{DEB9A732-BF63-4E59-A3E7-C6A624404825}|Oralink.csproj|d:\\projects\\oralink\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
-      "RelativeMoniker": "D:0:0:{DEB9A732-BF63-4E59-A3E7-C6A624404825}|Oralink.csproj|solutionrelative:appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
     }
   ],
   "DocumentGroupContainers": [
@@ -62,7 +58,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 4,
+          "SelectedChildIndex": 12,
           "Children": [
             {
               "$type": "Bookmark",
@@ -78,7 +74,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 5,
               "Title": "PatientFile.cs",
               "DocumentMoniker": "D:\\projects\\Oralink\\Models\\PatientFile.cs",
               "RelativeDocumentMoniker": "Models\\PatientFile.cs",
@@ -86,31 +82,30 @@
               "RelativeToolTip": "Models\\PatientFile.cs",
               "ViewState": "AgIAACEAAAAAAAAAAAAmwDMAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-10T19:00:24.098Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-02-10T19:00:24.098Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 1,
               "Title": "UpdatePatientFileDto.cs",
               "DocumentMoniker": "D:\\projects\\Oralink\\DTOs\\UpdatePatientFileDto.cs",
               "RelativeDocumentMoniker": "DTOs\\UpdatePatientFileDto.cs",
-              "ToolTip": "D:\\projects\\Oralink\\DTOs\\UpdatePatientFileDto.cs*",
-              "RelativeToolTip": "DTOs\\UpdatePatientFileDto.cs*",
-              "ViewState": "AgIAABoAAAAAAAAAAAA/wCEAAAA8AAAAAAAAAA==",
+              "ToolTip": "D:\\projects\\Oralink\\DTOs\\UpdatePatientFileDto.cs",
+              "RelativeToolTip": "DTOs\\UpdatePatientFileDto.cs",
+              "ViewState": "AgIAABQAAAAAAAAAAAA1wBkAAAA0AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-02-10T18:53:19.045Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 2,
               "Title": "PatientFileDetailsDto.cs",
               "DocumentMoniker": "D:\\projects\\Oralink\\DTOs\\PatientFileDetailsDto.cs",
               "RelativeDocumentMoniker": "DTOs\\PatientFileDetailsDto.cs",
-              "ToolTip": "D:\\projects\\Oralink\\DTOs\\PatientFileDetailsDto.cs*",
-              "RelativeToolTip": "DTOs\\PatientFileDetailsDto.cs*",
-              "ViewState": "AgIAACEAAAAAAAAAAAAmwCYAAAAVAAAAAAAAAA==",
+              "ToolTip": "D:\\projects\\Oralink\\DTOs\\PatientFileDetailsDto.cs",
+              "RelativeToolTip": "DTOs\\PatientFileDetailsDto.cs",
+              "ViewState": "AgIAAB8AAAAAAAAAAAA5wDMAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-02-10T18:51:41.816Z",
               "EditorCaption": ""
@@ -125,8 +120,7 @@
               "RelativeToolTip": "Services\\IPatientFileService.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-10T13:18:28.742Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-02-10T13:18:28.742Z"
             },
             {
               "$type": "Document",
@@ -138,21 +132,7 @@
               "RelativeToolTip": "Services\\JwtService.cs",
               "ViewState": "AgIAABgAAAAAAAAAAAAwwDQAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-10T12:57:19.914Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 12,
-              "Title": "appsettings.json",
-              "DocumentMoniker": "D:\\projects\\Oralink\\appsettings.json",
-              "RelativeDocumentMoniker": "appsettings.json",
-              "ToolTip": "D:\\projects\\Oralink\\appsettings.json",
-              "RelativeToolTip": "appsettings.json",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2026-02-10T12:49:42.186Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-02-10T12:57:19.914Z"
             },
             {
               "$type": "Document",
@@ -164,8 +144,7 @@
               "RelativeToolTip": "Services\\UserService.cs",
               "ViewState": "AgIAABQAAAAAAAAAAAAmwC4AAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-10T07:58:40.421Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-02-10T07:58:40.421Z"
             },
             {
               "$type": "Document",
@@ -177,8 +156,7 @@
               "RelativeToolTip": "Models\\User.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-10T07:55:55.705Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-02-10T07:55:55.705Z"
             },
             {
               "$type": "Document",
@@ -190,38 +168,37 @@
               "RelativeToolTip": "Services\\PatientFileService.cs",
               "ViewState": "AgIAAJMAAAAAAAAAAAAqwK4AAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-10T07:36:34.54Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-02-10T07:36:34.54Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 3,
               "Title": "CreatePatientFileDto.cs",
               "DocumentMoniker": "D:\\projects\\Oralink\\DTOs\\CreatePatientFileDto.cs",
               "RelativeDocumentMoniker": "DTOs\\CreatePatientFileDto.cs",
-              "ToolTip": "D:\\projects\\Oralink\\DTOs\\CreatePatientFileDto.cs*",
-              "RelativeToolTip": "DTOs\\CreatePatientFileDto.cs*",
-              "ViewState": "AgIAAB8AAAAAAAAAAAAQwCgAAAAVAAAAAAAAAA==",
+              "ToolTip": "D:\\projects\\Oralink\\DTOs\\CreatePatientFileDto.cs",
+              "RelativeToolTip": "DTOs\\CreatePatientFileDto.cs",
+              "ViewState": "AgIAABwAAAAAAAAAAAA4wC8AAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-02-10T07:33:21.832Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 0,
               "Title": "PatientFileController.cs",
               "DocumentMoniker": "D:\\projects\\Oralink\\Controllers\\PatientFileController.cs",
               "RelativeDocumentMoniker": "Controllers\\PatientFileController.cs",
               "ToolTip": "D:\\projects\\Oralink\\Controllers\\PatientFileController.cs",
               "RelativeToolTip": "Controllers\\PatientFileController.cs",
-              "ViewState": "AgIAAFIAAAAAAAAAAAAmwGwAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAMIAAAAAAAAAAAAwwMcAAAAcAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-02-10T07:14:27.209Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 6,
               "Title": "AuthController.cs",
               "DocumentMoniker": "D:\\projects\\Oralink\\Controllers\\AuthController.cs",
               "RelativeDocumentMoniker": "Controllers\\AuthController.cs",
@@ -229,18 +206,17 @@
               "RelativeToolTip": "Controllers\\AuthController.cs",
               "ViewState": "AgIAACQAAAAAAAAAAAAIwCwAAAAkAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-10T07:13:40.016Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-02-10T07:13:40.016Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 4,
               "Title": "Program.cs",
               "DocumentMoniker": "D:\\projects\\Oralink\\Program.cs",
               "RelativeDocumentMoniker": "Program.cs",
               "ToolTip": "D:\\projects\\Oralink\\Program.cs",
               "RelativeToolTip": "Program.cs",
-              "ViewState": "AgIAAEUAAAAAAAAAAAAwwFIAAAABAAAAAAAAAA==",
+              "ViewState": "AgIAAEAAAAAAAAAAAAAswFgAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-02-08T12:43:31.218Z",
               "EditorCaption": ""
