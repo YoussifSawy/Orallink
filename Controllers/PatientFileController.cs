@@ -21,26 +21,24 @@ namespace Oralink.Controllers
 
         // ========================= CREATE =========================
         [HttpPost]
-        public async Task<IActionResult> Create(
-            [FromForm] CreatePatientFileDto dto,
-            IFormFile? prePatientImageFile,
-            IFormFile? postPatientImageFile,
-            IFormFile? xRayFile)
+        public async Task<IActionResult> Create([FromForm] CreatePatientFileDto dto)
         {
             if (!ModelState.IsValid)
-                return BadRequest(ModelState);
+                return BadRequest(ModelState.Values
+                    .SelectMany(v => v.Errors)
+                    .Select(e => e.ErrorMessage));
 
             if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var studentId))
                 return Unauthorized(new { Message = "Invalid token" });
 
             var existingFile = await _service.GetByStudentAndPatientName(studentId, dto.PatientName);
             if (existingFile != null)
-                return BadRequest(new { Message = "A file for this patient already exists and is not submitted yet." });
+                return BadRequest(new { Message = "A file already exists and is not submitted yet." });
 
-            // حفظ الصور
-            var preImageUrl = await SaveImage(prePatientImageFile);
-            var postImageUrl = await SaveImage(postPatientImageFile);
-            var xRayUrl = await SaveImage(xRayFile);
+            // ✅ Save images directly from DTO
+            var preImageUrl = await SaveImage(dto.PrePatientImage);
+            var postImageUrl = await SaveImage(dto.PostPatientImage);
+            var xRayUrl = await SaveImage(dto.XRay);
 
             var patientFile = new PatientFile
             {
@@ -68,7 +66,6 @@ namespace Oralink.Controllers
                 AssociatedSymptoms = dto.AssociatedSymptoms,
                 PreviousTreatment = dto.PreviousTreatment,
 
-                // نحفظ URL فقط
                 PrePatientImage = preImageUrl,
                 PostPatientImage = postImageUrl,
                 XRay = xRayUrl,
@@ -78,10 +75,7 @@ namespace Oralink.Controllers
                 DentalHistory = dto.DentalHistory,
 
                 CreationDate = DateTime.UtcNow,
-                IsSubmitted = false,
-                AiGrade = null,
-                DoctorGrade = null,
-                FeedBack = null
+                IsSubmitted = false
             };
 
             var fileId = await _service.Create(studentId, patientFile);
@@ -89,27 +83,32 @@ namespace Oralink.Controllers
             return Ok(new { Message = "Patient file created successfully", FileId = fileId });
         }
 
+
         // ========================= UPDATE =========================
         [HttpPut("{fileId:long}")]
-        public async Task<IActionResult> Update(
-            long fileId,
-            [FromForm] UpdatePatientFileDto dto,
-            IFormFile? prePatientImageFile,
-            IFormFile? postPatientImageFile,
-            IFormFile? xRayFile)
+        public async Task<IActionResult> Update(long fileId, [FromForm] UpdatePatientFileDto dto)
         {
             if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var studentId))
                 return Unauthorized(new { Message = "Invalid token" });
 
-            // حفظ الصور لو تم رفع صور جديدة
-            var preImageUrl = await SaveImage(prePatientImageFile);
-            var postImageUrl = await SaveImage(postPatientImageFile);
-            var xRayUrl = await SaveImage(xRayFile);
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
+
+            // ✅ 1️⃣ Get existing file from DB
+            var existingFile = await _service.GetById(fileId, studentId);
+            if (existingFile == null)
+                return NotFound(new { Message = "File not found or not allowed" });
+
+            // ✅ 2️⃣ Save new images if uploaded
+            var preImageUrl = await SaveImage(dto.PrePatientImage);
+            var postImageUrl = await SaveImage(dto.PostPatientImage);
+            var xRayUrl = await SaveImage(dto.XRay);
 
             var patientFile = new PatientFile
             {
                 FileId = fileId,
                 StudentId = studentId,
+
                 PatientName = dto.PatientName,
                 Gender = dto.Gender,
                 MaritalStatus = dto.MaritalStatus,
@@ -133,10 +132,10 @@ namespace Oralink.Controllers
                 AssociatedSymptoms = dto.AssociatedSymptoms,
                 PreviousTreatment = dto.PreviousTreatment,
 
-                // لو صورة جديدة مرفوعة استخدمها، غير كده خليه زي ما هو
-                PrePatientImage = preImageUrl ?? dto.PrePatientImage,
-                PostPatientImage = postImageUrl ?? dto.PostPatientImage,
-                XRay = xRayUrl ?? dto.XRay,
+                // ✅ If new image uploaded use it, otherwise keep old one
+                PrePatientImage = preImageUrl ?? existingFile.PrePatientImage,
+                PostPatientImage = postImageUrl ?? existingFile.PostPatientImage,
+                XRay = xRayUrl ?? existingFile.XRay,
 
                 DepartmentData = dto.DepartmentData,
                 MedicalHistory = dto.MedicalHistory,
@@ -150,6 +149,7 @@ namespace Oralink.Controllers
 
             return Ok(new { Message = "Patient file updated successfully" });
         }
+
 
         // ========================= GET MY FILES =========================
         [HttpGet("my-files")]

@@ -36,7 +36,7 @@ namespace Oralink.Services
             Onset, Course, Severity, Distribution,
             PrecipitatingFactors, RelievingFactors,
             LocationAndRadiation, AssociatedSymptoms, PreviousTreatment,
-            PrePatientImage, PostPatientImage, XRay,
+            prePatientImage, PostPatientImage, XRay,
             DepartmentData, MedicalHistory, DentalHistory,
             CreationDate, IsSubmitted
         )
@@ -49,7 +49,7 @@ namespace Oralink.Services
             @Onset, @Course, @Severity, @Distribution,
             @PrecipitatingFactors, @RelievingFactors,
             @LocationAndRadiation, @AssociatedSymptoms, @PreviousTreatment,
-            @PrePatientImage, @PostPatientImage, @XRay,
+            @prePatientImage, @PostPatientImage, @XRay,
             @DepartmentData, @MedicalHistory, @DentalHistory,
             @CreationDate, @IsSubmitted
         );
@@ -90,7 +90,7 @@ namespace Oralink.Services
         LocationAndRadiation = @LocationAndRadiation,
         AssociatedSymptoms = @AssociatedSymptoms,
         PreviousTreatment = @PreviousTreatment,
-        PrePatientImage = @PrePatientImage,
+        prePatientImage = @prePatientImage,
         PostPatientImage = @PostPatientImage,
         XRay = @XRay,
         DepartmentData = @DepartmentData,

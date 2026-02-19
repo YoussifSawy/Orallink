@@ -8,7 +8,7 @@
         public string PatientName { get; set; }
         public string Gender { get; set; }
         public string MaritalStatus { get; set; }
-        public DateTime? BirthDate { get; set; }
+        public DateOnly? BirthDate { get; set; }
         public string Occupation { get; set; }
         public string Address { get; set; }
         public string Phone { get; set; }
@@ -16,7 +16,7 @@
         public string Department { get; set; }
         public string PhysicianName { get; set; }
         public string PhysicianPhone { get; set; }
-        public DateTime? LastVisit { get; set; }
+        public DateOnly? LastVisit { get; set; }
 
         public string ReasonForVisit { get; set; }
         public string ChiefComplaint { get; set; }

@@ -64,7 +64,7 @@
                   },
                   "BirthDate": {
                     "type": "string",
-                    "format": "date-time"
+                    "format": "date"
                   },
                   "Occupation": {
                     "type": "string"
@@ -120,16 +120,19 @@
                   },
                   "LastVisit": {
                     "type": "string",
-                    "format": "date-time"
+                    "format": "date"
                   },
                   "PrePatientImage": {
-                    "type": "string"
+                    "type": "string",
+                    "format": "binary"
                   },
                   "PostPatientImage": {
-                    "type": "string"
+                    "type": "string",
+                    "format": "binary"
                   },
                   "XRay": {
-                    "type": "string"
+                    "type": "string",
+                    "format": "binary"
                   },
                   "DepartmentData": {
                     "type": "string"
@@ -142,18 +145,6 @@
                   },
                   "IsSubmitted": {
                     "type": "boolean"
-                  },
-                  "prePatientImageFile": {
-                    "type": "string",
-                    "format": "binary"
-                  },
-                  "postPatientImageFile": {
-                    "type": "string",
-                    "format": "binary"
-                  },
-                  "xRayFile": {
-                    "type": "string",
-                    "format": "binary"
                   }
                 }
               },
@@ -244,15 +235,6 @@
                 },
                 "IsSubmitted": {
                   "style": "form"
-                },
-                "prePatientImageFile": {
-                  "style": "form"
-                },
-                "postPatientImageFile": {
-                  "style": "form"
-                },
-                "xRayFile": {
-                  "style": "form"
                 }
               }
             }
@@ -285,9 +267,15 @@
           "content": {
             "multipart/form-data": {
               "schema": {
+                "required": [
+                  "Gender",
+                  "PatientName"
+                ],
                 "type": "object",
                 "properties": {
                   "PatientName": {
+                    "maxLength": 100,
+                    "minLength": 0,
                     "type": "string"
                   },
                   "Gender": {
@@ -298,7 +286,7 @@
                   },
                   "BirthDate": {
                     "type": "string",
-                    "format": "date-time"
+                    "format": "date"
                   },
                   "Occupation": {
                     "type": "string"
@@ -307,7 +295,8 @@
                     "type": "string"
                   },
                   "Phone": {
-                    "type": "string"
+                    "type": "string",
+                    "format": "tel"
                   },
                   "Department": {
                     "type": "string"
@@ -320,7 +309,7 @@
                   },
                   "LastVisit": {
                     "type": "string",
-                    "format": "date-time"
+                    "format": "date"
                   },
                   "ReasonForVisit": {
                     "type": "string"
@@ -356,13 +345,16 @@
                     "type": "string"
                   },
                   "PrePatientImage": {
-                    "type": "string"
+                    "type": "string",
+                    "format": "binary"
                   },
                   "PostPatientImage": {
-                    "type": "string"
+                    "type": "string",
+                    "format": "binary"
                   },
                   "XRay": {
-                    "type": "string"
+                    "type": "string",
+                    "format": "binary"
                   },
                   "MedicalHistory": {
                     "type": "string"
@@ -372,18 +364,6 @@
                   },
                   "DepartmentData": {
                     "type": "string"
-                  },
-                  "prePatientImageFile": {
-                    "type": "string",
-                    "format": "binary"
-                  },
-                  "postPatientImageFile": {
-                    "type": "string",
-                    "format": "binary"
-                  },
-                  "xRayFile": {
-                    "type": "string",
-                    "format": "binary"
                   }
                 }
               },
@@ -470,15 +450,6 @@
                   "style": "form"
                 },
                 "DepartmentData": {
-                  "style": "form"
-                },
-                "prePatientImageFile": {
-                  "style": "form"
-                },
-                "postPatientImageFile": {
-                  "style": "form"
-                },
-                "xRayFile": {
                   "style": "form"
                 }
               }
