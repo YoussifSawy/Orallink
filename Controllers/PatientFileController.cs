@@ -218,7 +218,7 @@ namespace Oralink.Controllers
                 await file.CopyToAsync(stream);
             }
 
-            return $"https://fonda-cute-aydan.ngrok-free.dev/Images/{uniqueFileName}";
+            return $"{Request.Scheme}://{Request.Host}/Images/{uniqueFileName}";
         }
     }
 }

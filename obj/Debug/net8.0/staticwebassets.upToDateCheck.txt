@@ -1,3 +1,4 @@
 wwwroot\Images\1fc94a14-736d-4dd1-bc9f-0f9a3bfcbc98.png
 wwwroot\Images\22874247-0920-42de-9b07-525a60ad3624.jpg
 wwwroot\Images\2c9c3c94-fc19-4cdb-a56a-9a1c2b37b6e8.jpg
+wwwroot\Images\d770fb03-64f4-4a9b-9939-95e196a19ea2.jpg
