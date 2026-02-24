@@ -13,7 +13,7 @@ namespace Oralink.Services
             _connectionString = configuration.GetConnectionString("DefaultConnection");
         }
 
-        public async Task<long> Create(int studentId, PatientFile patientFile)
+        public async Task<long> Create(int studentId, PatientFiles patientFile)
         {
             using var connection = new SqlConnection(_connectionString);
 
@@ -61,7 +61,7 @@ namespace Oralink.Services
         }
 
 
-        public async Task<bool> Update(long fileId, int studentId, PatientFile patientFile)
+        public async Task<bool> Update(long fileId, int studentId, PatientFiles patientFile)
         {
             using var connection = new SqlConnection(_connectionString);
 
@@ -107,7 +107,7 @@ namespace Oralink.Services
             return affectedRows > 0;
         }
 
-        public async Task<PatientFile?> GetByStudentAndPatientName(int studentId, string patientName)
+        public async Task<PatientFiles?> GetByStudentAndPatientName(int studentId, string patientName)
         {
             using var connection = new SqlConnection(_connectionString);
 
@@ -119,25 +119,25 @@ namespace Oralink.Services
                 AND IsSubmitted = 0
             ";
 
-            return await connection.QueryFirstOrDefaultAsync<PatientFile>(
+            return await connection.QueryFirstOrDefaultAsync<PatientFiles>(
                 sql,
                 new { StudentId = studentId, PatientName = patientName }
             );
         }
 
-        public async Task<IEnumerable<PatientFile>> GetByStudentId(int studentId)
+        public async Task<IEnumerable<PatientFiles>> GetByStudentId(int studentId)
         {
             using var connection = new SqlConnection(_connectionString);
 
             var sql = "SELECT * FROM PatientFiles WHERE StudentId = @StudentId";
 
-            return await connection.QueryAsync<PatientFile>(
+            return await connection.QueryAsync<PatientFiles>(
                 sql,
                 new { StudentId = studentId }
             );
         }
 
-        public async Task<PatientFile?> GetById(long fileId, int studentId)
+        public async Task<PatientFiles?> GetById(long fileId, int studentId)
         {
             using var connection = new SqlConnection(_connectionString);
 
@@ -147,7 +147,7 @@ namespace Oralink.Services
                 WHERE FileId = @FileId AND StudentId = @StudentId
             ";
 
-            return await connection.QueryFirstOrDefaultAsync<PatientFile>(
+            return await connection.QueryFirstOrDefaultAsync<PatientFiles>(
                 sql,
                 new { FileId = fileId, StudentId = studentId }
             );

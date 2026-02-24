@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Oralink.Models;
+using Oralink.DTOs;
 using Oralink.Services;
 using System.Runtime.Intrinsics.X86;
 using System.Text.RegularExpressions;
@@ -14,10 +14,7 @@ namespace Oralink.Controllers
         private readonly JwtService _jwtService;
         private readonly ILogger<AuthController> _logger;
 
-        public AuthController(
-            IUserService userService,
-            JwtService jwtService,
-            ILogger<AuthController> logger)
+        public AuthController( IUserService userService, JwtService jwtService,ILogger<AuthController> logger)
         {
             _userService = userService;
             _jwtService = jwtService;
@@ -27,16 +24,10 @@ namespace Oralink.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequestDTO request)
         {
-            if (string.IsNullOrWhiteSpace(request.Email) ||
-                string.IsNullOrWhiteSpace(request.Password))
-            {
+            if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
                 return BadRequest("Email and password are required");
-            }
-
-            var user = await _userService.AuthenticateUser(
-                request.Email,
-                request.Password
-            );
+            
+            var user = await _userService.AuthenticateUser(request.Email,request.Password);
 
             if (user == null)
             {
@@ -47,8 +38,7 @@ namespace Oralink.Controllers
                 }); 
             }
 
-            if (user.Role == "Student" &&
-                !Regex.IsMatch(user.Email, @"@o6u\.edu\.eg$", RegexOptions.IgnoreCase))
+            if (user.Role == "Student" && !Regex.IsMatch(user.Email, @"@o6u\.edu\.eg$", RegexOptions.IgnoreCase))
             {
                 return Unauthorized(new
                 {

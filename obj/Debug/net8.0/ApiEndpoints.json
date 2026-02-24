@@ -9,7 +9,7 @@
     "Parameters": [
       {
         "Name": "request",
-        "Type": "Oralink.Models.LoginRequestDTO",
+        "Type": "Oralink.DTOs.LoginRequestDTO",
         "IsRequired": true
       }
     ],

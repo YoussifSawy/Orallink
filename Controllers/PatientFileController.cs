@@ -40,7 +40,7 @@ namespace Oralink.Controllers
             var postImageUrl = await SaveImage(dto.PostPatientImage);
             var xRayUrl = await SaveImage(dto.XRay);
 
-            var patientFile = new PatientFile
+            var patientFile = new PatientFiles
             {
                 StudentId = studentId,
                 PatientName = dto.PatientName,
@@ -66,9 +66,9 @@ namespace Oralink.Controllers
                 AssociatedSymptoms = dto.AssociatedSymptoms,
                 PreviousTreatment = dto.PreviousTreatment,
 
-                PrePatientImage = preImageUrl,
-                PostPatientImage = postImageUrl,
-                XRay = xRayUrl,
+                PrePatientImage = preImageUrl ,
+                PostPatientImage = postImageUrl ?? null,
+                XRay = xRayUrl ?? null,
 
                 DepartmentData = dto.DepartmentData,
                 MedicalHistory = dto.MedicalHistory,
@@ -104,7 +104,7 @@ namespace Oralink.Controllers
             var postImageUrl = await SaveImage(dto.PostPatientImage);
             var xRayUrl = await SaveImage(dto.XRay);
 
-            var patientFile = new PatientFile
+            var patientFile = new PatientFiles
             {
                 FileId = fileId,
                 StudentId = studentId,
@@ -196,27 +196,27 @@ namespace Oralink.Controllers
         // ========================= IMAGE SAVE METHOD =========================
         private async Task<string?> SaveImage(IFormFile? file)
         {
-            if (file == null || file.Length == 0)
+            if (file == null || file.Length == 0 || string.IsNullOrWhiteSpace(file.FileName))
                 return null;
 
             var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
-            var extension = Path.GetExtension(file.FileName).ToLower();
 
-            if (!allowedExtensions.Contains(extension))
-                throw new Exception("Invalid file type");
+            var extension = Path.GetExtension(file.FileName);
+
+            if (string.IsNullOrWhiteSpace(extension) ||
+                !allowedExtensions.Contains(extension.ToLower()))
+                return null;
 
             var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/Images");
 
             if (!Directory.Exists(uploadsFolder))
                 Directory.CreateDirectory(uploadsFolder);
 
-            var uniqueFileName = Guid.NewGuid().ToString() + extension;
+            var uniqueFileName = Guid.NewGuid() + extension;
             var filePath = Path.Combine(uploadsFolder, uniqueFileName);
 
-            using (var stream = new FileStream(filePath, FileMode.Create))
-            {
-                await file.CopyToAsync(stream);
-            }
+            using var stream = new FileStream(filePath, FileMode.Create);
+            await file.CopyToAsync(stream);
 
             return $"{Request.Scheme}://{Request.Host}/Images/{uniqueFileName}";
         }

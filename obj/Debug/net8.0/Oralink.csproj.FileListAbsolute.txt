@@ -26,7 +26,6 @@ D:\projects\Oralink\obj\Debug\net8.0\staticwebassets.build.json
 D:\projects\Oralink\obj\Debug\net8.0\staticwebassets.build.json.cache
 D:\projects\Oralink\obj\Debug\net8.0\staticwebassets.development.json
 D:\projects\Oralink\obj\Debug\net8.0\staticwebassets.build.endpoints.json
-D:\projects\Oralink\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
 D:\projects\Oralink\obj\Debug\net8.0\Oralink.csproj.Up2Date
 D:\projects\Oralink\obj\Debug\net8.0\Oralink.dll
 D:\projects\Oralink\obj\Debug\net8.0\refint\Oralink.dll
@@ -158,3 +157,4 @@ D:\projects\Oralink\bin\Debug\net8.0\zh-Hans\Microsoft.CodeAnalysis.Workspaces.r
 D:\projects\Oralink\bin\Debug\net8.0\zh-Hant\Microsoft.CodeAnalysis.Workspaces.resources.dll
 D:\projects\Oralink\bin\Debug\net8.0\Oralink.staticwebassets.runtime.json
 D:\projects\Oralink\obj\Debug\net8.0\Oralink.sourcelink.json
+D:\projects\Oralink\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt

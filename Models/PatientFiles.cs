@@ -1,0 +1,70 @@
+﻿using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace Oralink.Models
+{
+    public class PatientFiles
+    {
+        [Key]
+        public long FileId { get; set; }
+
+        [ForeignKey("Student")]
+        public int StudentId { get; set; }
+
+        [Required]
+        [StringLength(100)]
+        public string PatientName { get; set; }
+
+        [Required]
+        public string Gender { get; set; }
+
+        public string MaritalStatus { get; set; }
+
+        public DateOnly? BirthDate { get; set; }
+
+        public string Occupation { get; set; }
+        public string Address { get; set; }
+
+        [Phone]
+        public string Phone { get; set; }
+
+        public string Department { get; set; }
+        public string PhysicianName { get; set; }
+        public string PhysicianPhone { get; set; }
+
+        public DateOnly? LastVisit { get; set; }
+        public string ReasonForVisit { get; set; } 
+        public string ChiefComplaint { get; set; }
+        public string Onset { get; set; }
+        public string Course { get; set; }
+        public string Severity { get; set; }
+        public string Distribution { get; set; }
+        public string PrecipitatingFactors { get; set; }
+        public string RelievingFactors { get; set; }
+        public string LocationAndRadiation { get; set; }
+        public string AssociatedSymptoms { get; set; }
+        public string PreviousTreatment { get; set; }
+
+        [Required]
+        public string PrePatientImage { get; set; } // required
+
+        public string? PostPatientImage { get; set; } // optional
+        public string? XRay { get; set; }            // optional
+
+        public string? DepartmentData { get; set; }   // JSON
+        public string? MedicalHistory { get; set; }   // JSON
+        public string? DentalHistory { get; set; }    // JSON
+
+        public DateTime CreationDate { get; set; }
+
+        public string? AiGrade { get; set; }
+        public string? DoctorGrade { get; set; }
+        public string? FeedBack { get; set; }
+
+        public bool IsSubmitted { get; set; }
+
+        // Navigation property
+        public User Student { get; set; }
+    }
+}
