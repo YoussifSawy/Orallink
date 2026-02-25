@@ -12,13 +12,14 @@ namespace Oralink.Controllers
     [Authorize(Roles = "Student")]
     public class PatientFilesController : ControllerBase
     {
+        private readonly IWebHostEnvironment _env;
         private readonly IPatientFileService _service;
 
-        public PatientFilesController(IPatientFileService service)
+        public PatientFilesController(IPatientFileService service, IWebHostEnvironment env)
         {
             _service = service;
+            _env = env;
         }
-
         // ========================= CREATE =========================
         [HttpPost]
         public async Task<IActionResult> Create([FromForm] CreatePatientFileDto dto)
@@ -37,6 +38,8 @@ namespace Oralink.Controllers
 
             // ✅ Save images directly from DTO
             var preImageUrl = await SaveImage(dto.PrePatientImage);
+            if (string.IsNullOrEmpty(preImageUrl))
+                return BadRequest(new { Message = "PrePatientImage is required." });
             var postImageUrl = await SaveImage(dto.PostPatientImage);
             var xRayUrl = await SaveImage(dto.XRay);
 
@@ -51,22 +54,21 @@ namespace Oralink.Controllers
                 Address = dto.Address,
                 Phone = dto.Phone,
                 Department = dto.Department,
-                PhysicianName = dto.PhysicianName,
-                PhysicianPhone = dto.PhysicianPhone,
-                LastVisit = dto.LastVisit,
-                ReasonForVisit = dto.ReasonForVisit,
-                ChiefComplaint = dto.ChiefComplaint,
-                Onset = dto.Onset,
-                Course = dto.Course,
-                Severity = dto.Severity,
-                Distribution = dto.Distribution,
-                PrecipitatingFactors = dto.PrecipitatingFactors,
-                RelievingFactors = dto.RelievingFactors,
-                LocationAndRadiation = dto.LocationAndRadiation,
-                AssociatedSymptoms = dto.AssociatedSymptoms,
-                PreviousTreatment = dto.PreviousTreatment,
+                PhysicianName = dto.PhysicianName ?? "",        // ← add ?? ""
+                PhysicianPhone = dto.PhysicianPhone ?? "",      // ← add ?? ""
+                ReasonForVisit = dto.ReasonForVisit ?? "",
+                ChiefComplaint = dto.ChiefComplaint ?? "",
+                Onset = dto.Onset ?? "",
+                Course = dto.Course ?? "",
+                Severity = dto.Severity ?? "",
+                Distribution = dto.Distribution ?? "",
+                PrecipitatingFactors = dto.PrecipitatingFactors ?? "",
+                RelievingFactors = dto.RelievingFactors ?? "",
+                LocationAndRadiation = dto.LocationAndRadiation ?? "",
+                AssociatedSymptoms = dto.AssociatedSymptoms ?? "",
+                PreviousTreatment = dto.PreviousTreatment ?? "",
 
-                PrePatientImage = preImageUrl ,
+                PrePatientImage = preImageUrl,
                 PostPatientImage = postImageUrl ?? null,
                 XRay = xRayUrl ?? null,
 
@@ -117,20 +119,19 @@ namespace Oralink.Controllers
                 Address = dto.Address,
                 Phone = dto.Phone,
                 Department = dto.Department,
-                PhysicianName = dto.PhysicianName,
-                PhysicianPhone = dto.PhysicianPhone,
-                LastVisit = dto.LastVisit,
-                ReasonForVisit = dto.ReasonForVisit,
-                ChiefComplaint = dto.ChiefComplaint,
-                Onset = dto.Onset,
-                Course = dto.Course,
-                Severity = dto.Severity,
-                Distribution = dto.Distribution,
-                PrecipitatingFactors = dto.PrecipitatingFactors,
-                RelievingFactors = dto.RelievingFactors,
-                LocationAndRadiation = dto.LocationAndRadiation,
-                AssociatedSymptoms = dto.AssociatedSymptoms,
-                PreviousTreatment = dto.PreviousTreatment,
+                PhysicianName = dto.PhysicianName ?? "",        // ← add ?? ""
+                PhysicianPhone = dto.PhysicianPhone ?? "",      // ← add ?? ""
+                ReasonForVisit = dto.ReasonForVisit ?? "",
+                ChiefComplaint = dto.ChiefComplaint ?? "",
+                Onset = dto.Onset ?? "",
+                Course = dto.Course ?? "",
+                Severity = dto.Severity ?? "",
+                Distribution = dto.Distribution ?? "",
+                PrecipitatingFactors = dto.PrecipitatingFactors ?? "",
+                RelievingFactors = dto.RelievingFactors ?? "",
+                LocationAndRadiation = dto.LocationAndRadiation ?? "",
+                AssociatedSymptoms = dto.AssociatedSymptoms ?? "",
+                PreviousTreatment = dto.PreviousTreatment ?? "",
 
                 // ✅ If new image uploaded use it, otherwise keep old one
                 PrePatientImage = preImageUrl ?? existingFile.PrePatientImage,
@@ -196,29 +197,34 @@ namespace Oralink.Controllers
         // ========================= IMAGE SAVE METHOD =========================
         private async Task<string?> SaveImage(IFormFile? file)
         {
-            if (file == null || file.Length == 0 || string.IsNullOrWhiteSpace(file.FileName))
+            if (file == null || file.Length == 0)
                 return null;
+
+            var extension = Path.GetExtension(file.FileName).ToLower();
 
             var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
 
-            var extension = Path.GetExtension(file.FileName);
-
-            if (string.IsNullOrWhiteSpace(extension) ||
-                !allowedExtensions.Contains(extension.ToLower()))
+            if (!allowedExtensions.Contains(extension))
                 return null;
 
-            var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/Images");
+            var webRoot = _env.WebRootPath;
 
-            if (!Directory.Exists(uploadsFolder))
-                Directory.CreateDirectory(uploadsFolder);
+            if (string.IsNullOrEmpty(webRoot))
+                webRoot = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
 
-            var uniqueFileName = Guid.NewGuid() + extension;
-            var filePath = Path.Combine(uploadsFolder, uniqueFileName);
+            var uploadsFolder = Path.Combine(webRoot, "Images");
+
+            Directory.CreateDirectory(uploadsFolder);
+
+            var fileName = Guid.NewGuid().ToString() + extension;
+
+            var filePath = Path.Combine(uploadsFolder, fileName);
 
             using var stream = new FileStream(filePath, FileMode.Create);
             await file.CopyToAsync(stream);
 
-            return $"{Request.Scheme}://{Request.Host}/Images/{uniqueFileName}";
+            // ✅ return full absolute URL
+            return $"{Request.Scheme}://{Request.Host}/Images/{fileName}";
         }
     }
 }

@@ -151,10 +151,10 @@ D:\projects\Oralink\obj\Release\net8.0\staticwebassets.build.json
 D:\projects\Oralink\obj\Release\net8.0\staticwebassets.build.json.cache
 D:\projects\Oralink\obj\Release\net8.0\staticwebassets.development.json
 D:\projects\Oralink\obj\Release\net8.0\staticwebassets.build.endpoints.json
-D:\projects\Oralink\obj\Release\net8.0\staticwebassets.upToDateCheck.txt
 D:\projects\Oralink\obj\Release\net8.0\Oralink.csproj.Up2Date
 D:\projects\Oralink\obj\Release\net8.0\Oralink.dll
 D:\projects\Oralink\obj\Release\net8.0\refint\Oralink.dll
 D:\projects\Oralink\obj\Release\net8.0\Oralink.pdb
 D:\projects\Oralink\obj\Release\net8.0\Oralink.genruntimeconfig.cache
 D:\projects\Oralink\obj\Release\net8.0\ref\Oralink.dll
+D:\projects\Oralink\obj\Release\net8.0\staticwebassets.upToDateCheck.txt

@@ -540,7 +540,7 @@
     "securitySchemes": {
       "Bearer": {
         "type": "http",
-        "description": "Put ONLY the token here",
+        "description": "Enter ONLY your token",
         "scheme": "Bearer",
         "bearerFormat": "JWT"
       }

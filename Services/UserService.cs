@@ -37,10 +37,7 @@ namespace Oralink.Services
             var result = _passwordHasher.VerifyHashedPassword(user, user.HashPassword, password);
 
             // include SuccessRehashNeeded
-            return result == PasswordVerificationResult.Success ||
-                   result == PasswordVerificationResult.SuccessRehashNeeded
-                   ? user
-                   : null;
+            return result == PasswordVerificationResult.Success ||  result == PasswordVerificationResult.SuccessRehashNeeded ? user: null;
         }
     }
 }

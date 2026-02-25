@@ -7,18 +7,19 @@ using System.Text;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.EntityFrameworkCore;
 
-
-
-
 var builder = WebApplication.CreateBuilder(args);
 
-//builder.Services.AddControllers();
+//////////////////////////////////////////////////////////////
+// Services
+//////////////////////////////////////////////////////////////
 
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<JwtService>();
-
 builder.Services.AddScoped<IPatientFileService, PatientFileService>();
 
+//////////////////////////////////////////////////////////////
+// JWT Authentication
+//////////////////////////////////////////////////////////////
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -29,15 +30,23 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateAudience = true,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
+
             ValidIssuer = builder.Configuration["JwtSettings:Issuer"],
             ValidAudience = builder.Configuration["JwtSettings:Audience"],
+
             IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(builder.Configuration["JwtSettings:Key"])
-            )
+                Encoding.UTF8.GetBytes(
+                    builder.Configuration["JwtSettings:Key"]!
+                ))
         };
     });
 
+//////////////////////////////////////////////////////////////
+// Swagger
+//////////////////////////////////////////////////////////////
+
 builder.Services.AddEndpointsApiExplorer();
+
 builder.Services.AddSwaggerGen(c =>
 {
     c.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
@@ -47,7 +56,7 @@ builder.Services.AddSwaggerGen(c =>
         Scheme = "Bearer",
         BearerFormat = "JWT",
         In = Microsoft.OpenApi.Models.ParameterLocation.Header,
-        Description = "Put ONLY the token here"
+        Description = "Enter ONLY your token"
     });
 
     c.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
@@ -61,10 +70,15 @@ builder.Services.AddSwaggerGen(c =>
                     Id = "Bearer"
                 }
             },
-            Array.Empty<string>()
+            new string[] {}
         }
     });
 });
+
+//////////////////////////////////////////////////////////////
+// Controllers + JSON + DateOnly
+//////////////////////////////////////////////////////////////
+
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
@@ -73,45 +87,91 @@ builder.Services.AddControllers()
 
         options.JsonSerializerOptions.Converters.Add(
             new DateOnlyJsonConverter());
+    })
+    .AddMvcOptions(options =>
+    {
+        options.ModelBinderProviders.Insert(
+            0,
+            new DateOnlyModelBinderProvider());
     });
+
+//////////////////////////////////////////////////////////////
+// Dapper DateOnly
+//////////////////////////////////////////////////////////////
+
 SqlMapper.AddTypeHandler(new DateOnlyTypeHandler());
 
+//////////////////////////////////////////////////////////////
+// CORS (IMPORTANT)
+//////////////////////////////////////////////////////////////
 
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
     {
-        policy.AllowAnyOrigin()
-              .AllowAnyMethod()
-              .AllowAnyHeader();
+        policy
+            .SetIsOriginAllowed(origin => true)
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();
     });
 });
 
+//////////////////////////////////////////////////////////////
+// File upload limit
+//////////////////////////////////////////////////////////////
+
 builder.Services.Configure<FormOptions>(options =>
 {
-    options.MultipartBodyLengthLimit = 104857600; // 100MB
+    options.MultipartBodyLengthLimit = 104857600;
 });
 
+//////////////////////////////////////////////////////////////
+// Database
+//////////////////////////////////////////////////////////////
+
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
+
+//////////////////////////////////////////////////////////////
+// Build app
+//////////////////////////////////////////////////////////////
 
 var app = builder.Build();
 
+//////////////////////////////////////////////////////////////
+// Middleware order (VERY IMPORTANT)
+//////////////////////////////////////////////////////////////
 
-//if (app.Environment.IsDevelopment())
-//{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-//}
-
+app.UseSwagger();
+app.UseSwaggerUI();
 
 app.UseHttpsRedirection();
 
-app.UseCors("AllowAll");
+app.UseStaticFiles();
+
+app.UseRouting();
+app.UseExceptionHandler(errorApp =>
+{
+    errorApp.Run(async context =>
+    {
+        context.Response.StatusCode = 500;
+        context.Response.ContentType = "text/plain";
+
+        var error = context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>();
+
+        if (error != null)
+            await context.Response.WriteAsync(error.Error.ToString());
+    });
+});
+
+app.UseCors("AllowAll"); // MUST be here
+
 app.UseAuthentication();
+
 app.UseAuthorization();
 
-app.UseStaticFiles();
 app.MapControllers();
 
 app.Run();
