@@ -158,3 +158,4 @@ D:\projects\Oralink\bin\Debug\net8.0\zh-Hant\Microsoft.CodeAnalysis.Workspaces.r
 D:\projects\Oralink\bin\Debug\net8.0\Oralink.staticwebassets.runtime.json
 D:\projects\Oralink\obj\Debug\net8.0\Oralink.sourcelink.json
 D:\projects\Oralink\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
+D:\projects\Oralink\bin\Debug\net8.0\BCrypt.Net-Next.dll

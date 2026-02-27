@@ -1,5 +1,6 @@
 ﻿using Oralink.Models;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 public class User
 {
@@ -13,5 +14,6 @@ public class User
     public string Department { get; set; }
     public DateTime CreatedAt { get; set; }
 
+    [JsonIgnore]  // ← this hides the property from API responses
     public ICollection<PatientFiles> PatientFiles { get; set; }
 }

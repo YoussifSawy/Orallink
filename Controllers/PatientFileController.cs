@@ -21,7 +21,7 @@ namespace Oralink.Controllers
             _env = env;
         }
         // ========================= CREATE =========================
-        [HttpPost]
+        [HttpPost("create-patient-file")]
         public async Task<IActionResult> Create([FromForm] CreatePatientFileDto dto)
         {
             if (!ModelState.IsValid)
@@ -88,7 +88,7 @@ namespace Oralink.Controllers
 
 
         // ========================= UPDATE =========================
-        [HttpPut("{fileId:long}")]
+        [HttpPut("{fileId:long}/update")]
         public async Task<IActionResult> Update(long fileId, [FromForm] UpdatePatientFileDto dto)
         {
             if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var studentId))
@@ -167,7 +167,7 @@ namespace Oralink.Controllers
         }
 
         // ========================= GET BY ID =========================
-        [HttpGet("{fileId:long}")]
+        [HttpGet("{fileId:long}/get-by-id")]
         [Authorize(Roles = "Student,Supervisor")]
         public async Task<IActionResult> GetById(long fileId)
         {
@@ -183,7 +183,7 @@ namespace Oralink.Controllers
         }
 
         // ========================= SUBMIT =========================
-        [HttpPut("{fileId:long}/submit")]
+        [HttpPut("{fileId:long}/Submit")]
         public async Task<IActionResult> Submit(long fileId)
         {
             if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var studentId))

@@ -152,3 +152,4 @@ D:\projects\Oralink\obj\Release\net8.0\win-x86\refint\Oralink.dll
 D:\projects\Oralink\obj\Release\net8.0\win-x86\Oralink.pdb
 D:\projects\Oralink\obj\Release\net8.0\win-x86\Oralink.genruntimeconfig.cache
 D:\projects\Oralink\obj\Release\net8.0\win-x86\ref\Oralink.dll
+D:\projects\Oralink\bin\Release\net8.0\win-x86\BCrypt.Net-Next.dll
