@@ -75,6 +75,7 @@ namespace Oralink.Controllers
                 DepartmentData = dto.DepartmentData,
                 MedicalHistory = dto.MedicalHistory,
                 DentalHistory = dto.DentalHistory,
+                TreatmentProcedures = dto.TreatmentProcedures ?? "",
 
                 CreationDate = DateTime.UtcNow,
                 IsSubmitted = false
@@ -140,7 +141,9 @@ namespace Oralink.Controllers
 
                 DepartmentData = dto.DepartmentData,
                 MedicalHistory = dto.MedicalHistory,
-                DentalHistory = dto.DentalHistory
+                DentalHistory = dto.DentalHistory,
+                TreatmentProcedures = dto.TreatmentProcedures
+
             };
 
             var updated = await _service.Update(fileId, studentId, patientFile);

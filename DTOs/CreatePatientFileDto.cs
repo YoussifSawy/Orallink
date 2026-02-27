@@ -42,7 +42,7 @@ namespace Oralink.DTOs
         public string ?DepartmentData { get; set; }  // JSON
         public string ?MedicalHistory { get; set; }  // JSON
         public string ?DentalHistory { get; set; }   // JSON
-
+        public string? TreatmentProcedures { get; set; }
         public bool? IsSubmitted { get; set; }       // حالة إرسال الملف
     }
 }

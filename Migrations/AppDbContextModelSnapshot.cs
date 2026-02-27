@@ -151,6 +151,9 @@ namespace Oralink.Migrations
                     b.Property<int>("StudentId")
                         .HasColumnType("int");
 
+                    b.Property<string>("TreatmentProcedures")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("XRay")
                         .HasColumnType("nvarchar(max)");
 

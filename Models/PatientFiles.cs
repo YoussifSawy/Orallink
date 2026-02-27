@@ -56,6 +56,7 @@ namespace Oralink.Models
         public string? MedicalHistory { get; set; }   // JSON
         public string? DentalHistory { get; set; }    // JSON
 
+        public string? TreatmentProcedures { get; set; }
         public DateTime CreationDate { get; set; }
 
         public string? AiGrade { get; set; }

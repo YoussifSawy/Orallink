@@ -143,6 +143,9 @@
                   "DentalHistory": {
                     "type": "string"
                   },
+                  "TreatmentProcedures": {
+                    "type": "string"
+                  },
                   "IsSubmitted": {
                     "type": "boolean"
                   }
@@ -231,6 +234,9 @@
                   "style": "form"
                 },
                 "DentalHistory": {
+                  "style": "form"
+                },
+                "TreatmentProcedures": {
                   "style": "form"
                 },
                 "IsSubmitted": {
@@ -364,6 +370,9 @@
                   },
                   "DepartmentData": {
                     "type": "string"
+                  },
+                  "TreatmentProcedures": {
+                    "type": "string"
                   }
                 }
               },
@@ -450,6 +459,9 @@
                   "style": "form"
                 },
                 "DepartmentData": {
+                  "style": "form"
+                },
+                "TreatmentProcedures": {
                   "style": "form"
                 }
               }

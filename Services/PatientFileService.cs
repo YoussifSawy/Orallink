@@ -27,35 +27,36 @@ namespace Oralink.Services
             patientFile.FeedBack = null;
 
             var sql = @"
-        INSERT INTO PatientFiles
-        (
-            StudentId, PatientName, Gender, MaritalStatus, BirthDate,
-            Occupation, Address, Phone, Department,
-            PhysicianName, PhysicianPhone, LastVisit,
-            ReasonForVisit, ChiefComplaint,
-            Onset, Course, Severity, Distribution,
-            PrecipitatingFactors, RelievingFactors,
-            LocationAndRadiation, AssociatedSymptoms, PreviousTreatment,
-            prePatientImage, PostPatientImage, XRay,
-            DepartmentData, MedicalHistory, DentalHistory,
-            CreationDate, IsSubmitted
-        )
-        VALUES
-        (
-            @StudentId, @PatientName, @Gender, @MaritalStatus, @BirthDate,
-            @Occupation, @Address, @Phone, @Department,
-            @PhysicianName, @PhysicianPhone, @LastVisit,
-            @ReasonForVisit, @ChiefComplaint,
-            @Onset, @Course, @Severity, @Distribution,
-            @PrecipitatingFactors, @RelievingFactors,
-            @LocationAndRadiation, @AssociatedSymptoms, @PreviousTreatment,
-            @prePatientImage, @PostPatientImage, @XRay,
-            @DepartmentData, @MedicalHistory, @DentalHistory,
-            @CreationDate, @IsSubmitted
-        );
-
-        SELECT CAST(SCOPE_IDENTITY() as bigint);
-    ";
+INSERT INTO PatientFiles
+(
+    StudentId, PatientName, Gender, MaritalStatus, BirthDate,
+    Occupation, Address, Phone, Department,
+    PhysicianName, PhysicianPhone, LastVisit,
+    ReasonForVisit, ChiefComplaint,
+    Onset, Course, Severity, Distribution,
+    PrecipitatingFactors, RelievingFactors,
+    LocationAndRadiation, AssociatedSymptoms, PreviousTreatment,
+    prePatientImage, PostPatientImage, XRay,
+    DepartmentData, MedicalHistory, DentalHistory,
+    TreatmentProcedures,       -- add this line
+    CreationDate, IsSubmitted
+)
+VALUES
+(
+    @StudentId, @PatientName, @Gender, @MaritalStatus, @BirthDate,
+    @Occupation, @Address, @Phone, @Department,
+    @PhysicianName, @PhysicianPhone, @LastVisit,
+    @ReasonForVisit, @ChiefComplaint,
+    @Onset, @Course, @Severity, @Distribution,
+    @PrecipitatingFactors, @RelievingFactors,
+    @LocationAndRadiation, @AssociatedSymptoms, @PreviousTreatment,
+    @prePatientImage, @PostPatientImage, @XRay,
+    @DepartmentData, @MedicalHistory, @DentalHistory,
+    @TreatmentProcedures,       -- add this line
+    @CreationDate, @IsSubmitted
+);
+SELECT CAST(SCOPE_IDENTITY() as bigint);
+";
 
             return await connection.ExecuteScalarAsync<long>(sql, patientFile);
         }
@@ -95,7 +96,8 @@ namespace Oralink.Services
         XRay = @XRay,
         DepartmentData = @DepartmentData,
         MedicalHistory = @MedicalHistory,
-        DentalHistory = @DentalHistory
+        DentalHistory = @DentalHistory,
+    TreatmentProcedures = @TreatmentProcedures
     WHERE FileId = @FileId AND StudentId = @StudentId AND IsSubmitted = 0
 ";
 
