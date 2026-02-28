@@ -143,7 +143,7 @@ namespace Oralink.Services
             if (user.Role == "Admin")
                 throw new Exception("Admin cannot be deleted");
 
-            // if student → delete his files and images
+            // If student → delete his files and images
             if (user.Role == "Student")
             {
                 var patientFiles = await _context.PatientFiles
@@ -166,16 +166,33 @@ namespace Oralink.Services
 
             return true;
         }
-        private void DeleteImage(string? imagePath)
+
+        private void DeleteImage(string? imageUrl)
         {
-            if (string.IsNullOrEmpty(imagePath))
+            if (string.IsNullOrEmpty(imageUrl))
                 return;
 
-            var fullPath = Path.Combine(_env.WebRootPath, imagePath.TrimStart('/'));
-
-            if (File.Exists(fullPath))
+            try
             {
-                File.Delete(fullPath);
+                // Extract just the filename from the URL
+                var fileName = Path.GetFileName(new Uri(imageUrl).LocalPath);
+
+                // Correct path for your Monster setup: /wwwroot/wwwroot/Images/
+                var fullPath = Path.Combine(
+                    _env.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "wwwroot"),
+                    "Images",
+                    fileName
+                );
+
+                if (File.Exists(fullPath))
+                {
+                    File.Delete(fullPath);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Optional: log the exception
+                Console.WriteLine($"Failed to delete image: {ex.Message}");
             }
         }
         public async Task<object> GetStatistics()

@@ -4,7 +4,6 @@ using Oralink.DTOs;
 using Oralink.Models;
 using Oralink.Services;
 using System.Security.Claims;
-
 namespace Oralink.Controllers
 {
     [ApiController]
@@ -107,6 +106,27 @@ namespace Oralink.Controllers
             var postImageUrl = await SaveImage(dto.PostPatientImage);
             var xRayUrl = await SaveImage(dto.XRay);
 
+            // 2️⃣ Delete old images only if a new one was uploaded
+           
+            if (!string.IsNullOrEmpty(postImageUrl) && !string.IsNullOrEmpty(existingFile.PostPatientImage))
+                DeleteImage(existingFile.PostPatientImage);
+
+            if (!string.IsNullOrEmpty(xRayUrl) && !string.IsNullOrEmpty(existingFile.XRay))
+                DeleteImage(existingFile.XRay);
+
+            // 2️⃣ User left the field empty (no file uploaded) → delete old and leave null
+            if (dto.PostPatientImage == null && !string.IsNullOrEmpty(existingFile.PostPatientImage))
+            {
+                DeleteImage(existingFile.PostPatientImage);
+                postImageUrl = null;  // field will be null in DB
+            }
+            // 2️⃣ User left the field empty → delete old and leave null
+            if (dto.XRay == null && !string.IsNullOrEmpty(existingFile.XRay))
+            {
+                DeleteImage(existingFile.XRay);
+                xRayUrl = null; // field will be null in DB
+            }
+
             var patientFile = new PatientFiles
             {
                 FileId = fileId,
@@ -135,9 +155,9 @@ namespace Oralink.Controllers
                 PreviousTreatment = dto.PreviousTreatment ?? "",
 
                 // ✅ If new image uploaded use it, otherwise keep old one
-                PrePatientImage = preImageUrl ?? existingFile.PrePatientImage,
-                PostPatientImage = postImageUrl ?? existingFile.PostPatientImage,
-                XRay = xRayUrl ?? existingFile.XRay,
+                PrePatientImage = existingFile.PrePatientImage,      // keep PrePatientImage untouched
+                PostPatientImage = postImageUrl,                    // updated logic
+                XRay = xRayUrl,                                     // updated logic
 
                 DepartmentData = dto.DepartmentData,
                 MedicalHistory = dto.MedicalHistory,
@@ -153,7 +173,29 @@ namespace Oralink.Controllers
 
             return Ok(new { Message = "Patient file updated successfully" });
         }
+        // ========================= DELETE IMAGE =========================
+        private void DeleteImage(string? imageUrl)
+        {
+            if (string.IsNullOrEmpty(imageUrl))
+                return;
 
+            try
+            {
+                var fileName = Path.GetFileName(new Uri(imageUrl).LocalPath);
+                var fullPath = Path.Combine(
+                    _env.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "wwwroot"),
+                    "Images",
+                    fileName
+                );
+
+                if (System.IO.File.Exists(fullPath))
+                    System.IO.File.Delete(fullPath);
+            }
+            catch
+            {
+                // optional: log error
+            }
+        }
 
         // ========================= GET MY FILES =========================
         [HttpGet("my-files")]
