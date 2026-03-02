@@ -153,3 +153,11 @@ D:\projects\Oralink\obj\Release\net8.0\win-x86\Oralink.pdb
 D:\projects\Oralink\obj\Release\net8.0\win-x86\Oralink.genruntimeconfig.cache
 D:\projects\Oralink\obj\Release\net8.0\win-x86\ref\Oralink.dll
 D:\projects\Oralink\bin\Release\net8.0\win-x86\BCrypt.Net-Next.dll
+D:\projects\Oralink\bin\Release\net8.0\win-x86\ClosedXML.dll
+D:\projects\Oralink\bin\Release\net8.0\win-x86\ClosedXML.Parser.dll
+D:\projects\Oralink\bin\Release\net8.0\win-x86\DocumentFormat.OpenXml.dll
+D:\projects\Oralink\bin\Release\net8.0\win-x86\DocumentFormat.OpenXml.Framework.dll
+D:\projects\Oralink\bin\Release\net8.0\win-x86\ExcelNumberFormat.dll
+D:\projects\Oralink\bin\Release\net8.0\win-x86\RBush.dll
+D:\projects\Oralink\bin\Release\net8.0\win-x86\SixLabors.Fonts.dll
+D:\projects\Oralink\bin\Release\net8.0\win-x86\System.IO.Packaging.dll

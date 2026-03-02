@@ -1,7 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Oralink.DTOs;
+using Oralink.DTOs.Auth;
 using Oralink.Services;
 using System.Runtime.Intrinsics.X86;
+using System.Security.Claims;
 using System.Text.RegularExpressions;
 
 namespace Oralink.Controllers
@@ -62,5 +65,32 @@ namespace Oralink.Controllers
                 }
             });
         }
+
+        [HttpGet("me")]
+        [Authorize]
+        public IActionResult GetCurrentUser()
+        {
+            var idClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            var nameClaim = User.FindFirst(ClaimTypes.Name);
+            var emailClaim = User.FindFirst(ClaimTypes.Email);
+            var roleClaim = User.FindFirst(ClaimTypes.Role);
+
+            if (idClaim == null || nameClaim == null || emailClaim == null || roleClaim == null)
+            {
+                return Unauthorized(new { Message = "Invalid token" });
+            }
+
+            var user = new CurrentUserDto
+            {
+                Id = int.Parse(idClaim.Value),
+                Name = nameClaim.Value,
+                Email = emailClaim.Value,
+                Role = roleClaim.Value
+            };
+
+            return Ok(user);
+        }
+   
+
     }
 }

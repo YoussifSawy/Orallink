@@ -159,3 +159,11 @@ D:\projects\Oralink\bin\Debug\net8.0\Oralink.staticwebassets.runtime.json
 D:\projects\Oralink\obj\Debug\net8.0\Oralink.sourcelink.json
 D:\projects\Oralink\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
 D:\projects\Oralink\bin\Debug\net8.0\BCrypt.Net-Next.dll
+D:\projects\Oralink\bin\Debug\net8.0\ClosedXML.dll
+D:\projects\Oralink\bin\Debug\net8.0\ClosedXML.Parser.dll
+D:\projects\Oralink\bin\Debug\net8.0\DocumentFormat.OpenXml.dll
+D:\projects\Oralink\bin\Debug\net8.0\DocumentFormat.OpenXml.Framework.dll
+D:\projects\Oralink\bin\Debug\net8.0\ExcelNumberFormat.dll
+D:\projects\Oralink\bin\Debug\net8.0\RBush.dll
+D:\projects\Oralink\bin\Debug\net8.0\SixLabors.Fonts.dll
+D:\projects\Oralink\bin\Debug\net8.0\System.IO.Packaging.dll
