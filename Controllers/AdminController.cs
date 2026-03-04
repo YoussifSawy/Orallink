@@ -126,161 +126,73 @@ namespace Oralink.Controllers
         }
 
         // ================= add users from excel =================
+        //change//
 
-
-        [HttpPost("upload-users-excel")]
-        [Consumes("multipart/form-data")]
-        public async Task<IActionResult> UploadUsersExcel(IFormFile file)
+        [HttpPost("create-users-excel")]
+        public async Task<IActionResult> BulkCreateUsers([FromBody] BulkCreateUsersDto dto)
         {
-            // ================= VALIDATE FILE =================
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
 
-            if (file == null || file.Length == 0)
-                return BadRequest(new { Message = "Excel file is required" });
+            if (dto.Users == null || !dto.Users.Any())
+                return BadRequest(new { Message = "Users list is empty" });
 
-            var allowedExtensions = new[] { ".xlsx" };
-            var extension = Path.GetExtension(file.FileName).ToLower();
+            // ===============================
+            // ✅ CHECK DUPLICATE EMAILS IN JSON
+            // ===============================
 
-            if (!allowedExtensions.Contains(extension))
-                return BadRequest(new { Message = "Only .xlsx files are allowed" });
+            var duplicateEmailsInRequest = dto.Users
+                .GroupBy(u => u.Email.ToLower())
+                .Where(g => g.Count() > 1)
+                .Select(g => g.Key)
+                .ToList();
 
-            // ================= PREPARE VALIDATION =================
-
-            var allowedRoles = new[]
+            if (duplicateEmailsInRequest.Any())
             {
-              "Student",
-              "Doctor",
-              "Supervisor",
-              "Head of Department"
-            };
-
-            var emailValidator = new System.ComponentModel.DataAnnotations.EmailAddressAttribute();
+                return BadRequest(new
+                {
+                    Message = "Duplicate emails found in request",
+                    Duplicates = duplicateEmailsInRequest
+                });
+            }
 
             var usersCreated = new List<object>();
             var errors = new List<string>();
 
-            try
+            foreach (var userItem in dto.Users)
             {
-                using var stream = new MemoryStream();
-                await file.CopyToAsync(stream);
-
-                using var workbook = new XLWorkbook(stream);
-
-                var worksheet = workbook.Worksheet(1);
-
-                if (worksheet == null)
-                    return BadRequest(new { Message = "Excel file is empty" });
-
-                var rows = worksheet.RowsUsed().Skip(1); // skip header row
-
-                // ================= PROCESS EACH ROW =================
-
-                foreach (var row in rows)
+                try
                 {
-                    var rowNumber = row.RowNumber();
+                    var user = await _userService.CreateUser(
+                        userItem.Name,
+                        userItem.Email.ToLower(), // 🔥 دا مهم
+                        dto.Role,
+                        userItem.Password
+                    );
 
-                    try
+                    if (user == null)
                     {
-                        var name = row.Cell(1).GetString().Trim();
-                        var email = row.Cell(2).GetString().Trim();
-                        var role = row.Cell(3).GetString().Trim();
-                        var password = row.Cell(4).GetString().Trim();
-
-                        // ===== Required fields validation =====
-
-                        if (string.IsNullOrWhiteSpace(name))
-                        {
-                            errors.Add($"Row {rowNumber}: Name is required");
-                            continue;
-                        }
-
-                        if (string.IsNullOrWhiteSpace(email))
-                        {
-                            errors.Add($"Row {rowNumber}: Email is required");
-                            continue;
-                        }
-
-                        if (string.IsNullOrWhiteSpace(role))
-                        {
-                            errors.Add($"Row {rowNumber}: Role is required");
-                            continue;
-                        }
-
-                        if (string.IsNullOrWhiteSpace(password))
-                        {
-                            errors.Add($"Row {rowNumber}: Password is required");
-                            continue;
-                        }
-
-                        // ===== Password minimum length =====
-
-                        if (password.Length < 8)
-                        {
-                            errors.Add($"Row {rowNumber}: Password must be at least 8 characters");
-                            continue;
-                        }
-
-                        // ===== Email validation =====
-
-                        if (!emailValidator.IsValid(email))
-                        {
-                            errors.Add($"Row {rowNumber}: Invalid email format");
-                            continue;
-                        }
-
-                        // ===== Role validation =====
-
-                        if (!allowedRoles.Contains(role))
-                        {
-                            errors.Add($"Row {rowNumber}: Invalid role '{role}'");
-                            continue;
-                        }
-
-                        // ===== Prevent creating Admin =====
-
-                        if (role.Equals("Admin", StringComparison.OrdinalIgnoreCase))
-                        {
-                            errors.Add($"Row {rowNumber}: Cannot create Admin user");
-                            continue;
-                        }
-
-                        // ===== Create user =====
-
-                        var user = await _userService.CreateUser(name, email, role, password);
-
-                        if (user == null)
-                        {
-                            errors.Add($"Row {rowNumber}: Email already exists ({email})");
-                            continue;
-                        }
-
-                        usersCreated.Add(new
-                        {
-                            user.Id,
-                            user.Name,
-                            user.Email,
-                            user.Role
-                        });
+                        errors.Add($"Email already exists: {userItem.Email}");
+                        continue;
                     }
-                    catch (Exception ex)
+
+                    usersCreated.Add(new
                     {
-                        errors.Add($"Row {rowNumber}: {ex.Message}");
-                    }
+                        user.Id,
+                        user.Name,
+                        user.Email,
+                        user.Role
+                    });
+                }
+                catch (Exception ex)
+                {
+                    errors.Add($"{userItem.Email}: {ex.Message}");
                 }
             }
-            catch (Exception ex)
-            {
-                return BadRequest(new
-                {
-                    Message = "Error processing Excel file",
-                    Error = ex.Message
-                });
-            }
-
-            // ================= RETURN RESULT =================
 
             return Ok(new
             {
-                Message = "Excel processed successfully",
+                Message = "Bulk process completed",
 
                 Summary = new
                 {
@@ -289,11 +201,10 @@ namespace Oralink.Controllers
                 },
 
                 CreatedUsers = usersCreated,
-
                 Errors = errors
             });
         }
-
+        //change
 
     }
 }

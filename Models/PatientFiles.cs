@@ -60,12 +60,17 @@ namespace Oralink.Models
         public DateTime CreationDate { get; set; }
 
         public string? AiGrade { get; set; }
+
         public string? DoctorGrade { get; set; }
+        //public double? DoctorGrade { get; set; }
+
         public string? FeedBack { get; set; }
 
         public bool IsSubmitted { get; set; }
 
         // Navigation property
         public User Student { get; set; }
+
+
     }
 }

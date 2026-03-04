@@ -138,6 +138,12 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // Build app
 //////////////////////////////////////////////////////////////
 builder.Services.AddScoped<IUserService, UserService>();
+/****///*******/////*****/***9
+builder.Services.AddScoped<IDashboardService, DashboardService>();
+//*******/////
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+        options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles);
 var app = builder.Build();
 
 //////////////////////////////////////////////////////////////
