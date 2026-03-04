@@ -240,6 +240,55 @@ public async Task<IActionResult> GetFileById(long id)
 
         return Ok(result);
     }
+    //**
+    [HttpGet("files/grades-statistics")]
+    [Authorize(Roles = "Head of Department")]
+    public async Task<IActionResult> GetFilesGradeStatistics()
+    {
+        var files = await _dbContext.PatientFiles
+            .Where(f => f.DoctorGrade != null)
+            .ToListAsync();
+
+        var totalFiles = files.Count;
+
+        if (totalFiles == 0)
+        {
+            return Ok(new GradeStatisticsDto
+            {
+                TotalFiles = 0,
+                PassPercentage = 0,
+                FailPercentage = 0,
+                Count90to100 = 0,
+                Count80to89 = 0,
+                Count70to79 = 0,
+                Count60to69 = 0,
+                Count0to59 = 0
+            });
+        }
+
+        int passCount = files.Count(f => f.DoctorGrade >= 60);
+        int failCount = files.Count(f => f.DoctorGrade < 60);
+
+        int count90to100 = files.Count(f => f.DoctorGrade >= 90 && f.DoctorGrade <= 100);
+        int count80to89 = files.Count(f => f.DoctorGrade >= 80 && f.DoctorGrade <= 89);
+        int count70to79 = files.Count(f => f.DoctorGrade >= 70 && f.DoctorGrade <= 79);
+        int count60to69 = files.Count(f => f.DoctorGrade >= 60 && f.DoctorGrade <= 69);
+        int count0to59 = files.Count(f => f.DoctorGrade < 60);
+
+        var result = new GradeStatisticsDto
+        {
+            TotalFiles = totalFiles,
+            PassPercentage = Math.Round((double)passCount / totalFiles * 100, 2),
+            FailPercentage = Math.Round((double)failCount / totalFiles * 100, 2),
+            Count90to100 = count90to100,
+            Count80to89 = count80to89,
+            Count70to79 = count70to79,
+            Count60to69 = count60to69,
+            Count0to59 = count0to59
+        };
+
+        return Ok(result);
+    }
 
 
 }
