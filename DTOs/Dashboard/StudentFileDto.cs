@@ -11,6 +11,6 @@ public class StudentFileDto
     public bool Graded { get; set; }           // 👈 Boolean
 
     //public string? Grade { get; internal set; }
-    public string? Grade { get; set; }   // 👈 نخليها string زي DoctorGrade
+    public double? Grade { get; set; }   // 👈 نخليها string زي DoctorGrade
 
 }

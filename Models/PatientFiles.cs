@@ -59,10 +59,11 @@ namespace Oralink.Models
         public string? TreatmentProcedures { get; set; }
         public DateTime CreationDate { get; set; }
 
-        public string? AiGrade { get; set; }
+        [Range(0, 100)]
+        public double? AiGrade { get; set; }
 
-        public string? DoctorGrade { get; set; }
-        //public double? DoctorGrade { get; set; }
+        [Range(0, 100)]
+        public double? DoctorGrade { get; set; }
 
         public string? FeedBack { get; set; }
 

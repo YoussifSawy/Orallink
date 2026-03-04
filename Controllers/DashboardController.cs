@@ -82,7 +82,7 @@ public async Task<IActionResult> GetFileById(long id)
         if (file.DoctorGrade != null)
             return BadRequest(new { Message = "Grade already assigned. Use PUT to update." });
 
-        file.DoctorGrade = dto.Grade.ToString();
+        file.DoctorGrade = dto.Grade;
 
         await _dbContext.SaveChangesAsync();
 
@@ -107,7 +107,7 @@ public async Task<IActionResult> GetFileById(long id)
             return BadRequest(new { Message = "File is not submitted yet" });
 
         // نحط درجة الدكتور
-        file.DoctorGrade = dto.Grade.ToString();
+        file.DoctorGrade = dto.Grade;
 
         await _dbContext.SaveChangesAsync();
 
@@ -116,6 +116,30 @@ public async Task<IActionResult> GetFileById(long id)
             Message = "Grade added successfully",
             FileId = file.FileId,
             Grade = file.DoctorGrade
+        });
+    }
+    //****
+    // This about end point is related to  GetAllFiles()
+    [HttpGet("files")]
+    public async Task<IActionResult> GetAllFiles()
+    {
+        var result = await _dashboardService.GetAllFiles();
+        return Ok(result);
+    }
+    //***
+    // this is end point is related to count
+    [HttpGet("files/status-count")]
+    [Authorize(Roles = "Doctor,Head of Department")]
+    public async Task<IActionResult> GetFilesStatusCount()
+    {
+        var totalFiles = await _dbContext.PatientFiles.CountAsync();
+        var gradedFiles = await _dbContext.PatientFiles.CountAsync(f => f.DoctorGrade != null);
+        var notGradedFiles = totalFiles - gradedFiles;
+
+        return Ok(new
+        {
+            GradedFiles = gradedFiles,
+            NotGradedFiles = notGradedFiles
         });
     }
 

@@ -190,6 +190,26 @@
   },
   {
     "ContainingType": "DashboardController",
+    "Method": "GetAllFiles",
+    "RelativePath": "api/files",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "DashboardController",
+    "Method": "GetFilesStatusCount",
+    "RelativePath": "api/files/status-count",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "DashboardController",
     "Method": "GetStatistics",
     "RelativePath": "api/overview",
     "HttpMethod": "GET",

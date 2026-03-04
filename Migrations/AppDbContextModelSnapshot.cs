@@ -34,8 +34,8 @@ namespace Oralink.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("AiGrade")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<double?>("AiGrade")
+                        .HasColumnType("float");
 
                     b.Property<string>("AssociatedSymptoms")
                         .IsRequired()
@@ -69,8 +69,8 @@ namespace Oralink.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("DoctorGrade")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<double?>("DoctorGrade")
+                        .HasColumnType("float");
 
                     b.Property<string>("FeedBack")
                         .HasColumnType("nvarchar(max)");
