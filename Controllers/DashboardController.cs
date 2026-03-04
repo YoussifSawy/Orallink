@@ -142,6 +142,104 @@ public async Task<IActionResult> GetFileById(long id)
             NotGradedFiles = notGradedFiles
         });
     }
+    //***
+    // [HttpGet("overview-full")]
+    [HttpGet("overview-full")]
+    [Authorize(Roles = "Head of Department")]
+    public async Task<IActionResult> GetFullOverview()
+    {
+        // عدد الطلاب
+        var totalStudents = await _dbContext.Users.CountAsync(u => u.Role == "Student");
+
+        // عدد المشرفين / Supervisors
+        var totalSupervisors = await _dbContext.Users.CountAsync(u => u.Role == "Doctor");
+
+        // عدد الملفات الكلي
+        var totalFiles = await _dbContext.PatientFiles.CountAsync();
+
+        // عدد الملفات المتصححة
+        var gradedFiles = await _dbContext.PatientFiles.CountAsync(f => f.DoctorGrade != null);
+
+        // عدد الملفات الغير متصححة
+        var ungradedFiles = totalFiles - gradedFiles;
+
+        // حساب المتوسط
+        var grades = await _dbContext.PatientFiles
+            .Where(f => f.DoctorGrade != null)
+            .Select(f => f.DoctorGrade)
+            .ToListAsync();
+
+        var numericGrades = grades
+            .Where(g => g.HasValue)
+            .Select(g => g.Value)
+            .ToList();
+
+        var avgGrade = numericGrades.Any() ? numericGrades.Average() : 0;
+
+        return Ok(new
+        {
+            TotalStudents = totalStudents,
+            TotalSupervisors = totalSupervisors,
+            TotalFiles = totalFiles,
+            GradedFiles = gradedFiles,
+            UngradedFiles = ungradedFiles,
+            AverageGrade = Math.Round(avgGrade, 2)
+        });
+    }
+    // top
+    [HttpGet("students/top-5")]
+    [Authorize(Roles = "Head of Department")]
+    public async Task<IActionResult> GetTop5Students()
+    {
+        var students = await _dbContext.Users
+            .Where(u => u.Role == "Student")
+            .Include(u => u.PatientFiles)
+            .ToListAsync();
+
+        var result = students
+            .Select(u => new StudentGradeSummaryDto
+            {
+                Name = u.Name,
+                TotalFiles = u.PatientFiles.Count,
+                AverageGrade = u.PatientFiles
+                    .Where(f => f.DoctorGrade != null)
+                    .Select(f => f.DoctorGrade.Value)
+                    .DefaultIfEmpty(0)
+                    .Average()
+            })
+            .OrderByDescending(s => s.AverageGrade)
+            .Take(5)
+            .ToList();
+
+        return Ok(result);
+    }
+    //down
+    [HttpGet("students/bottom-5")]
+    [Authorize(Roles = "Head of Department")]
+    public async Task<IActionResult> GetBottom5Students()
+    {
+        var students = await _dbContext.Users
+            .Where(u => u.Role == "Student")
+            .Include(u => u.PatientFiles)
+            .ToListAsync();
+
+        var result = students
+            .Select(u => new StudentGradeSummaryDto
+            {
+                Name = u.Name,
+                TotalFiles = u.PatientFiles.Count,
+                AverageGrade = u.PatientFiles
+                    .Where(f => f.DoctorGrade != null)
+                    .Select(f => f.DoctorGrade.Value)
+                    .DefaultIfEmpty(0)
+                    .Average()
+            })
+            .OrderBy(s => s.AverageGrade)
+            .Take(5)
+            .ToList();
+
+        return Ok(result);
+    }
 
 
 }
