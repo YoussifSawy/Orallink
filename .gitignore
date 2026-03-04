@@ -1,0 +1,16 @@
+# Visual Studio folder
+.vs/
+
+# Build folders
+bin/
+obj/
+
+# User-specific files
+*.user
+*.suo
+
+# Rider / JetBrains
+.idea/
+
+# Logs
+*.log 
