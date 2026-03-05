@@ -233,5 +233,10 @@ namespace Oralink.Services
                 CreatedAt = DateOnly.FromDateTime(admin.CreatedAt)
             };
         }
+        public async Task<User?> GetUserById(int id)
+        {
+            return await _context.Users
+                .FirstOrDefaultAsync(u => u.Id == id);
+        }
     }
 }

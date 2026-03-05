@@ -1,11 +1,9 @@
-﻿using ClosedXML.Excel;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Oralink.DTOs;
 using Oralink.DTOs.Admin;
 using Oralink.Services;
 using System.Security.Claims;
-using ClosedXML.Excel;
 
 namespace Oralink.Controllers
 {
@@ -26,6 +24,12 @@ namespace Oralink.Controllers
         [HttpPost("create")]
         public async Task<IActionResult> CreateUser(CreateUserDto dto)
         {
+            if (dto.Role == "Head of Department")
+                return BadRequest(new
+                {
+                    Message = "Head of Department account already exists and cannot be created again"
+                });
+
             var user = await _userService.CreateUser(
                 dto.Name,
                 dto.Email,
@@ -63,6 +67,14 @@ namespace Oralink.Controllers
         [HttpPut("update-user/{id}")]
         public async Task<IActionResult> UpdateUser(int id, UpdateUserDto dto)
         {
+            if (dto.Role == "Head of Department")
+            {
+                return BadRequest(new
+                {
+                    Message = "Head of Department role cannot be assigned"
+                });
+            }
+
             var user = await _userService.UpdateUser(id, new UserUpdateDto
             {
                 Name = dto.Name,
@@ -86,6 +98,17 @@ namespace Oralink.Controllers
         [HttpDelete("delete-user/{id}")]
         public async Task<IActionResult> DeleteUser(int id)
         {
+            var user = await _userService.GetUserById(id);
+
+            if (user == null)
+                return NotFound(new { Message = "User not found" });
+
+            if (user.Role == "Head of Department")
+                return BadRequest(new
+                {
+                    Message = "Head of Department account cannot be deleted"
+                });
+
             var adminId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
 
             if (id == adminId)
@@ -158,6 +181,14 @@ namespace Oralink.Controllers
 
             var usersCreated = new List<object>();
             var errors = new List<string>();
+
+            if (dto.Role == "Head of Department")
+            {
+                return BadRequest(new
+                {
+                    Message = "Head of Department account already exists and cannot be created again"
+                });
+            }
 
             foreach (var userItem in dto.Users)
             {
