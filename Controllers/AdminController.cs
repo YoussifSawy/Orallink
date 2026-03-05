@@ -67,24 +67,40 @@ namespace Oralink.Controllers
         [HttpPut("update-user/{id}")]
         public async Task<IActionResult> UpdateUser(int id, UpdateUserDto dto)
         {
-            if (dto.Role == "Head of Department")
+            var existingUser = await _userService.GetUserById(id);
+            if (existingUser == null)
+                return NotFound(new { Message = "User not found" });
+
+            // Prevent changing role of an existing HOD
+            if (existingUser.Role == "Head of Department" && dto.Role != "Head of Department")
             {
                 return BadRequest(new
                 {
-                    Message = "Head of Department role cannot be assigned"
+                    Message = "Cannot change role of Head of Department"
                 });
             }
 
+            // Prevent assigning HOD role if another HOD exists
+            if (dto.Role == "Head of Department" && existingUser.Role != "Head of Department")
+            {
+                var hodExists = await _userService.GetAllUsers();
+                if (hodExists.Any(u => u.Role == "Head of Department"))
+                {
+                    return BadRequest(new
+                    {
+                        Message = "There is already a Head of Department account, cannot assign this role"
+                    });
+                }
+            }
+
+            // Apply updates
             var user = await _userService.UpdateUser(id, new UserUpdateDto
             {
                 Name = dto.Name,
                 Email = dto.Email,
-                Role = dto.Role,
+                Role = existingUser.Role == "Head of Department" ? "Head of Department" : dto.Role,
                 Password = dto.Password
             });
-
-            if (user == null)
-                return NotFound(new { Message = "User not found" });
 
             return Ok(new
             {
