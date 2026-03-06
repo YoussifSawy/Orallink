@@ -1,11 +1,12 @@
 using Dapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Oralink.DTOs.Dashboard;
 using Oralink.Services;
 using System.Text;
-using Microsoft.AspNetCore.Http.Features;
-using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -140,10 +141,16 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<IUserService, UserService>();
 /****///*******/////*****/***9
 builder.Services.AddScoped<IDashboardService, DashboardService>();
+
 //*******/////
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
         options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles);
+//***
+builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<IUserService, UserService>();
+
+
 var app = builder.Build();
 
 //////////////////////////////////////////////////////////////
