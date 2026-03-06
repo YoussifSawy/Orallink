@@ -230,6 +230,7 @@ public class DashboardController : ControllerBase
 
         var result = files.Select(f => new AllFilesDto
         {
+            StudentId = f.StudentId,            // <-- include student ID
             FileId = (int)f.FileId,
             StudentName = f.Student.Name,
             PatientName = f.PatientName,
