@@ -11,5 +11,7 @@ namespace Oralink.DTOs
     public class UpdateGradeDto
     {
         public int Grade { get; set; }
+        public string? Feedback { get; set; }
+
     }
 }

@@ -145,22 +145,25 @@ public class DashboardController : ControllerBase
     .FirstOrDefaultAsync(f => f.FileId == id && f.IsSubmitted);
 
         if (file == null)
-            return NotFound(new { Message = "File not found" });
-
-        if (!file.IsSubmitted)
-            return BadRequest(new { Message = "File is not submitted yet" });
+            return NotFound(new { Message = "File not found or not submitted" });
+        // if (!file.IsSubmitted)
+        //  return BadRequest(new { Message = "File is not submitted yet" });
 
         if (file.DoctorGrade != null)
-            return BadRequest(new { Message = "Grade already assigned. Use PUT to update." });
+            return BadRequest(new { Message = "Grade already assigned. Use Patch to update." });
+
 
         file.DoctorGrade = dto.Grade;
+        file.FeedBack = dto.Feedback;
 
         await _dbContext.SaveChangesAsync();
 
         return Ok(new
         {
             Message = "Grade added successfully",
-            Grade = file.DoctorGrade
+            FileId = file.FileId,
+            Grade = file.DoctorGrade,
+            Feedback = file.FeedBack
         });
     }
 
@@ -203,15 +206,17 @@ public class DashboardController : ControllerBase
         if (file == null)
             return NotFound(new { Message = "File not found" });
 
-        file.DoctorGrade = dto.Grade;
 
+        file.DoctorGrade = dto.Grade;
+        file.FeedBack = dto.Feedback;
         await _dbContext.SaveChangesAsync();
 
         return Ok(new
         {
             Message = "Grade updated successfully",
             FileId = file.FileId,
-            Grade = file.DoctorGrade
+            Grade = file.DoctorGrade,
+            Feedback = file.FeedBack
         });
     }
 
@@ -230,12 +235,14 @@ public class DashboardController : ControllerBase
 
         var result = files.Select(f => new AllFilesDto
         {
-            StudentId = f.StudentId,            // <-- include student ID
+            StudentId = f.StudentId,
             FileId = (int)f.FileId,
             StudentName = f.Student.Name,
             PatientName = f.PatientName,
             SubmittedDate = f.CreationDate.ToString("yyyy-MM-dd"),
-            Grade = f.DoctorGrade
+            Grade = f.DoctorGrade,
+            Feedback = f.FeedBack
+
         });
 
         return Ok(result);

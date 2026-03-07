@@ -8,5 +8,7 @@
         public string PatientName { get; set; }
         public string SubmittedDate { get; set; }   // formatted date
         public double? Grade { get; set; }
+        public string? Feedback { get; set; }
+
     }
 }
