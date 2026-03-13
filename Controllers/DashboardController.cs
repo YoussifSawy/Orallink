@@ -71,6 +71,7 @@ public class DashboardController : ControllerBase
             FileId = f.FileId,
             PatientName = f.PatientName,
             CreationDate = f.CreationDate.ToString("yyyy-MM-dd HH:mm:ss"),
+            SubmittedDate = f.SubmittedDate?.ToString("yyyy-MM-dd HH:mm:ss"),  // formatted here
             Graded = f.DoctorGrade.HasValue,
             Grade = f.DoctorGrade
         });
@@ -147,6 +148,7 @@ public class DashboardController : ControllerBase
             FileId = (int)f.FileId,
             StudentName = f.Student.Name,
             PatientName = f.PatientName,
+            CreationDate = f.CreationDate.ToString("yyyy-MM-dd HH:mm:ss"),
             SubmittedDate = f.SubmittedDate?.ToString("yyyy-MM-dd HH:mm:ss"),
             Grade = f.DoctorGrade,
             Feedback = f.FeedBack
@@ -281,6 +283,7 @@ public class DashboardController : ControllerBase
             StudentId = f.StudentId,
             StudentName = f.Student.Name,
             PatientName = f.PatientName,
+            CreationDate = f.CreationDate.ToString("yyyy-MM-dd HH:mm:ss"),
             SubmittedDate = f.SubmittedDate?.ToString("yyyy-MM-dd HH:mm:ss"),
             Grade = f.DoctorGrade
         });
@@ -302,6 +305,7 @@ public class DashboardController : ControllerBase
             StudentId = f.StudentId,
             StudentName = f.Student.Name,
             PatientName = f.PatientName,
+            CreationDate = f.CreationDate.ToString("yyyy-MM-dd HH:mm:ss"),
             SubmittedDate = f.SubmittedDate?.ToString("yyyy-MM-dd HH:mm:ss"),
             Grade = f.DoctorGrade
         });

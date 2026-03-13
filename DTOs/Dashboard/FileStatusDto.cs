@@ -8,6 +8,8 @@
         public string PatientName { get; set; }
         // public DateOnly SubmittedDate { get; set; }   // ✅ DateOnly
         public string SubmittedDate { get; set; }
+        public string CreationDate { get; set; }   // 👈 نخليه string عشان نتحكم في الفورمات
+
         public double? Grade { get; set; }
     }
 }
