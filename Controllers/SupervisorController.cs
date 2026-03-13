@@ -56,5 +56,51 @@ namespace Oralink.Controllers
 
         return Ok(students);
     }
+        // ===============================
+        // Get all files of a student by student ID
+        // Only show files that are saved but not submitted
+        // ===============================
+        /*[HttpGet("students/{studentId}/files")]
+        [Authorize(Roles = "Supervisor")]
+        public async Task<IActionResult> GetStudentFiles(int studentId)
+        {
+            var files = await _dbContext.PatientFiles
+                .Where(f => f.StudentId == studentId && !f.IsSubmitted) // show only saved files
+                .Select(f => new StudentFileDto
+                {
+                    FileId = f.FileId,
+                    PatientName = f.PatientName,
+                    CreationDate = f.CreationDate.ToString("yyyy-MM-dd HH:mm:ss")
+                })
+                .ToListAsync();
+
+            if (!files.Any())
+                return NotFound(new { Message = "No saved files found for this student" });
+
+            return Ok(files);
+        }*/
+        [HttpGet("students/{id}/files")]
+        [Authorize(Roles = "Supervisor")]
+        public async Task<IActionResult> GetStudentFiles(int id)
+        {
+            // جلب الملفات الخاصة بالطالب والتي لم يتم submit لها فقط
+            var files = await _dbContext.PatientFiles
+                .Where(f => f.StudentId == id && !f.IsSubmitted) // <-- ملاحظة: save فقط
+                .ToListAsync();
+
+            // تحويلها إلى DTO بسيط
+            var result = files.Select(f => new SupervisorStudentFileDto
+            {
+                FileId = f.FileId,
+                PatientName = f.PatientName,
+                CreationDate = f.CreationDate.ToString("yyyy-MM-dd HH:mm:ss") // formatted
+            });
+
+            return Ok(result);
+        }
+
+    }
+
 }
-}
+
+
