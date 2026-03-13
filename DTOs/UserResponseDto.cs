@@ -4,5 +4,5 @@
     public string Name { get; set; }
     public string Email { get; set; }
     public string Role { get; set; }
-    public DateOnly CreatedAt { get; set; }
+    public string CreatedAt { get; set; } = "";
 }

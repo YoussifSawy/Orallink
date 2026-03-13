@@ -2,7 +2,7 @@
 
 public class StudentFileDto
 {
-    public int FileId { get; set; }
+    public long FileId { get; set; }
     public string PatientName { get; set; }
     //public DateTime CreationDate { get; set; }
     public string CreationDate { get; set; }   // 👈 نخليه string عشان نتحكم في الفورمات

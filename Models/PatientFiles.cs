@@ -69,6 +69,8 @@ namespace Oralink.Models
 
         public bool IsSubmitted { get; set; }
 
+        public DateTime? SubmittedDate { get; set; }   // new column
+
         // Navigation property
         public User Student { get; set; }
 

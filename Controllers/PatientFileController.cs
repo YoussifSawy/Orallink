@@ -82,7 +82,14 @@ namespace Oralink.Controllers
 
             var fileId = await _service.Create(studentId, patientFile);
 
-            return Ok(new { Message = "Patient file created successfully", FileId = fileId });
+            return Ok(new
+            {
+                Message = "Patient file created successfully",
+                FileId = fileId,
+                StudentId = patientFile.StudentId,
+                PatientName = patientFile.PatientName,
+                CreationDate = patientFile.CreationDate.ToString("yyyy-MM-dd HH:mm:ss") // only date + time
+            });
         }
 
 
@@ -236,7 +243,17 @@ namespace Oralink.Controllers
             if (!submitted)
                 return BadRequest(new { Message = "File not found or already submitted" });
 
-            return Ok(new { Message = "Patient file submitted successfully" });
+            // Get the file again to return the date
+            var file = await _service.GetById(fileId, studentId);
+
+            return Ok(new
+            {
+                Message = "Patient file submitted successfully",
+                FileId = file.FileId,
+                StudentId = file.StudentId,
+                PatientName = file.PatientName,
+                SubmittedDate = file.SubmittedDate.Value.ToString("yyyy-MM-dd HH:mm:ss")
+            });
         }
 
         // ========================= IMAGE SAVE METHOD =========================

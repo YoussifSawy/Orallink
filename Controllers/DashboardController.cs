@@ -68,9 +68,9 @@ public class DashboardController : ControllerBase
 
         var result = files.Select(f => new StudentFileDto
         {
-            FileId = (int)f.FileId,
+            FileId = f.FileId,
             PatientName = f.PatientName,
-            CreationDate = f.CreationDate.ToString("yyyy-MM-dd"),
+            CreationDate = f.CreationDate.ToString("yyyy-MM-dd HH:mm:ss"),
             Graded = f.DoctorGrade.HasValue,
             Grade = f.DoctorGrade
         });
@@ -147,7 +147,7 @@ public class DashboardController : ControllerBase
             FileId = (int)f.FileId,
             StudentName = f.Student.Name,
             PatientName = f.PatientName,
-            SubmittedDate = f.CreationDate.ToString("yyyy-MM-dd"),
+            SubmittedDate = f.SubmittedDate?.ToString("yyyy-MM-dd HH:mm:ss"),
             Grade = f.DoctorGrade,
             Feedback = f.FeedBack
 
@@ -281,8 +281,7 @@ public class DashboardController : ControllerBase
             StudentId = f.StudentId,
             StudentName = f.Student.Name,
             PatientName = f.PatientName,
-            //SubmittedDate = DateOnly.FromDateTime(f.CreationDate),
-            SubmittedDate = f.CreationDate.ToString("yyyy-MM-dd"),
+            SubmittedDate = f.SubmittedDate?.ToString("yyyy-MM-dd HH:mm:ss"),
             Grade = f.DoctorGrade
         });
 
@@ -303,8 +302,7 @@ public class DashboardController : ControllerBase
             StudentId = f.StudentId,
             StudentName = f.Student.Name,
             PatientName = f.PatientName,
-            //SubmittedDate = DateOnly.FromDateTime(f.CreationDate),
-            SubmittedDate = f.CreationDate.ToString("yyyy-MM-dd"),
+            SubmittedDate = f.SubmittedDate?.ToString("yyyy-MM-dd HH:mm:ss"),
             Grade = f.DoctorGrade
         });
 
