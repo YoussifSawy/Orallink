@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Oralink.Models;
 using Oralink.DTOs.Supervisor;
 using Oralink.DTOs.Supervisor.Oralink.DTOs.Supervisor;
@@ -37,5 +38,23 @@ namespace Oralink.Controllers
 
             return Ok(students);
         }
+   
+
+[HttpGet("students/student-card")]
+    [Authorize(Roles = "Supervisor")]
+    public async Task<IActionResult> GetStudentCards()
+    {
+        var students = await _dbContext.Users
+            .Where(u => u.Role == "Student")
+            .Select(s => new
+            {
+                Name = s.Name,
+                Email = s.Email,
+                SavedFilesCount = s.PatientFiles.Count(f => !f.IsSubmitted) // الملفات اللي متعملهاش submit
+            })
+            .ToListAsync();
+
+        return Ok(students);
     }
+}
 }
