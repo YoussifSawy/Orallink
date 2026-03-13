@@ -14,6 +14,13 @@ public class User
     public string Department { get; set; }
     public DateTime CreatedAt { get; set; }
 
-    [JsonIgnore]  // ← this hides the property from API responses
-    public ICollection<PatientFiles> PatientFiles { get; set; }
+    [JsonIgnore]  // ← this hides the property from API
+
+    public ICollection<PatientFiles> PatientFiles { get; set; } = new List<PatientFiles>();
+
+
+    // ICollection<PatientFiles> PatientFiles { get; set; }
+    // public object Files { get; internal set;
+
 }
+
