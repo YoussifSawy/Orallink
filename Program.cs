@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Oralink.DTOs.Dashboard;
 using Oralink.Services;
+using System.ComponentModel;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -88,6 +89,9 @@ builder.Services.AddControllers()
 
         options.JsonSerializerOptions.Converters.Add(
             new DateOnlyJsonConverter());
+
+        options.JsonSerializerOptions.Converters.Add(new Oralink.Services.DateTimeConverter());
+
     })
     .AddMvcOptions(options =>
     {
