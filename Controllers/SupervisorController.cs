@@ -58,22 +58,42 @@ namespace Oralink.Controllers
             return Ok(students);
         }
 
-        [HttpGet("students/student-card")]
-    [Authorize(Roles = "Supervisor")]
-    public async Task<IActionResult> GetStudentCards()
-    {
-        var students = await _dbContext.Users
-            .Where(u => u.Role == "Student")
-            .Select(s => new
-            {
-                Name = s.Name,
-                Email = s.Email,
-                SavedFilesCount = s.PatientFiles.Count(f => !f.IsSubmitted) // الملفات اللي متعملهاش submit
-            })
-            .ToListAsync();
+        /* [HttpGet("students/student-card")]
+     [Authorize(Roles = "Supervisor")]
+     public async Task<IActionResult> GetStudentCards()
+     {
+         var students = await _dbContext.Users
+             .Where(u => u.Role == "Student")
+             .Select(s => new
+             {
+                 Name = s.Name,
+                 Email = s.Email,
+                 SavedFilesCount = s.PatientFiles.Count(f => !f.IsSubmitted) // الملفات اللي متعملهاش submit
+             })
+             .ToListAsync();
 
-        return Ok(students);
-    }
+         return Ok(students);
+     }*/
+        [HttpGet("students/{id}/student-card")]
+        [Authorize(Roles = "Supervisor")]
+        public async Task<IActionResult> GetStudentCard(int id)
+        {
+            var student = await _dbContext.Users
+                .Where(u => u.Role == "Student" && u.Id == id)
+                .Select(s => new
+                {
+                    Id = s.Id,
+                    Name = s.Name,
+                    Email = s.Email,
+                    SavedFilesCount = s.PatientFiles.Count(f => !f.IsSubmitted) // الملفات المتسيفة فقط
+                })
+                .FirstOrDefaultAsync();
+
+            if (student == null)
+                return NotFound(new { Message = "Student not found" });
+
+            return Ok(student);
+        }
         // ===============================
         // Get all files of a student by student ID
         // Only show files that are saved but not submitted
