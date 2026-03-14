@@ -20,6 +20,25 @@ namespace Oralink.Controllers
             _dbContext = dbContext;
         }
 
+        /*  [HttpGet("students")]
+          [Authorize(Roles = "Supervisor")]
+          public async Task<IActionResult> GetStudents()
+          {
+              var students = await _dbContext.Users
+                  .Where(u => u.Role == "Student")
+                  .Select(s => new StudentsListDto
+                  {
+                      Id = s.Id,
+                      Name = s.Name,
+                      Email = s.Email,
+                      FilesCount = _dbContext.PatientFiles
+                          .Count(f => f.StudentId == s.Id)
+                  })
+                  .ToListAsync();
+
+              return Ok(students);
+          }*/
+
         [HttpGet("students")]
         [Authorize(Roles = "Supervisor")]
         public async Task<IActionResult> GetStudents()
@@ -32,15 +51,14 @@ namespace Oralink.Controllers
                     Name = s.Name,
                     Email = s.Email,
                     FilesCount = _dbContext.PatientFiles
-                        .Count(f => f.StudentId == s.Id)
+                        .Count(f => f.StudentId == s.Id && !f.IsSubmitted) // ← عد الملفات اللي متسيفة فقط
                 })
                 .ToListAsync();
 
             return Ok(students);
         }
-   
 
-[HttpGet("students/student-card")]
+        [HttpGet("students/student-card")]
     [Authorize(Roles = "Supervisor")]
     public async Task<IActionResult> GetStudentCards()
     {
