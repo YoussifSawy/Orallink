@@ -87,7 +87,15 @@ namespace Oralink.Controllers
                     Id = s.Id,
                     Name = s.Name,
                     Email = s.Email,
-                    SavedFilesCount = s.PatientFiles.Count(f => !f.IsSubmitted) // الملفات المتسيفة فقط
+
+                    // الملفات المتسيفة فقط
+                    SavedFilesCount = s.PatientFiles.Count(f => !f.IsSubmitted),
+
+                    // الملفات اللي فيها steps محتاجة approve
+                    PendingFilesCount = s.PatientFiles.Count(f =>
+                        !f.IsSubmitted &&
+                        f.TreatmentProcedures != null &&
+                        f.TreatmentProcedures != "")
                 })
                 .FirstOrDefaultAsync();
 
