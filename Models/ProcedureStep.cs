@@ -1,4 +1,4 @@
-﻿/*namespace Oralink.Models
+﻿namespace Oralink.Models
 {
     public class ProcedureStep
     {
@@ -7,4 +7,3 @@
         public string Date { get; set; }
     }
 }
-*/

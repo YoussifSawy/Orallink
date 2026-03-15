@@ -153,10 +153,49 @@ namespace Oralink.Controllers
             return Ok(file);
         }
 
+        [HttpGet("all-files-with-last-procedure")]
+        [Authorize(Roles = "Supervisor")]
+        public async Task<IActionResult> GetAllFilesWithLastProcedure()
+        {
+            var files = await _dbContext.PatientFiles
+                .Where(f => !f.IsSubmitted) // فقط الملفات المتسيفة
+                .Include(f => f.Student)
+                .ToListAsync();
 
-       
- 
-}
+            var options = new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            };
+
+            var result = files.Select(f =>
+            {
+                List<ProcedureStep> procedures = new();
+
+                if (!string.IsNullOrEmpty(f.TreatmentProcedures))
+                {
+                    procedures = JsonSerializer.Deserialize<List<ProcedureStep>>(f.TreatmentProcedures, options);
+                }
+
+                var lastStep = procedures.LastOrDefault();
+
+                return new
+                {
+                    FileId = f.FileId,
+                    PatientName = f.PatientName,
+                    StudentName = f.Student.Name,
+                    lastProcedureName = lastStep?.Title ?? "No procedure",
+                    StepNumber = procedures.Count
+                };
+            });
+
+            return Ok(result);
+        }
+
+
+
+
+
+    }
 
 }
 
