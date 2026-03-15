@@ -149,18 +149,61 @@ namespace Oralink.Controllers
         //****
         [HttpGet("students/file/{fileId}")]
         [Authorize(Roles = "Supervisor")]
-        public async Task<IActionResult> GetStudentFileById( long fileId)
+        public async Task<IActionResult> GetStudentFileById(long fileId)
         {
-            // جلب الملف إذا كان ملك للطالب ومش معمول Submit
             var file = await _dbContext.PatientFiles
+                .Include(f => f.Student)
                 .FirstOrDefaultAsync(f => f.FileId == fileId && !f.IsSubmitted);
 
             if (file == null)
                 return NotFound(new { Message = "File not found or already submitted" });
 
-            return Ok(file);
-        }
+            return Ok(new
+            {
+                file.FileId,
+                file.StudentId,
+                file.PatientName,
+                file.Gender,
+                file.MaritalStatus,
+                file.BirthDate,
+                file.Occupation,
+                file.Address,
+                file.Phone,
+                file.Department,
+                file.PhysicianName,
+                file.PhysicianPhone,
+                file.LastVisit,
+                file.ReasonForVisit,
+                file.ChiefComplaint,
+                file.Onset,
+                file.Course,
+                file.Severity,
+                file.Distribution,
+                file.PrecipitatingFactors,
+                file.RelievingFactors,
+                file.LocationAndRadiation,
+                file.AssociatedSymptoms,
+                file.PreviousTreatment,
+                file.PrePatientImage,
+                file.PostPatientImage,
+                file.XRay,
+                file.DepartmentData,
+                file.MedicalHistory,
+                file.DentalHistory,
+                file.TreatmentProcedures,
+                file.CreationDate,
+                file.AiGrade,
+                file.DoctorGrade,
+                file.FeedBack,
+                file.IsSubmitted,
+                file.SubmittedDate,
 
+                student = new
+                {
+                    name = file.Student.Name
+                }
+            });
+        }
         [HttpGet("all-files-with-last-procedure")]
         [Authorize(Roles = "Supervisor")]
         public async Task<IActionResult> GetAllFilesWithLastProcedure()
