@@ -191,11 +191,54 @@ namespace Oralink.Controllers
             return Ok(result);
         }
 
+   
 
+[HttpGet("procedures/pending")]
+    [Authorize(Roles = "Supervisor")]
+    public async Task<IActionResult> GetPendingProcedures()
+    {
+        var files = await _dbContext.PatientFiles
+            .Where(f => !f.IsSubmitted) // الملفات المتسيفة فقط
+            .Include(f => f.Student)
+            .ToListAsync();
 
+        var options = new JsonSerializerOptions
+        {
+            PropertyNameCaseInsensitive = true
+        };
 
+        var result = new List<object>();
 
+        foreach (var f in files)
+        {
+            if (string.IsNullOrEmpty(f.TreatmentProcedures))
+                continue;
+
+            var procedures = JsonSerializer.Deserialize<List<ProcedureStep>>(f.TreatmentProcedures, options);
+
+            for (int i = 0; i < procedures.Count; i++)
+            {
+                var step = procedures[i];
+
+                result.Add(new
+                {
+                    FileId = f.FileId,
+                    StudentId = f.StudentId,
+                    PatientName = f.PatientName,
+                    StudentName = f.Student.Name,
+                    ProcedureTitle = step.Title,
+                    StepNumber = i + 1,
+                    StepDate = step.Date
+                });
+            }
+        }
+
+        return Ok(result);
     }
+
+
+
+}
 
 }
 
