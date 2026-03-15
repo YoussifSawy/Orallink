@@ -2,10 +2,12 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Oralink.Models;
 using Oralink.DTOs.Supervisor;
 using Oralink.DTOs.Supervisor.Oralink.DTOs.Supervisor;
+using Oralink.Models;
 using Oralink.Services;
+using System.Text.Json;
+
 
 namespace Oralink.Controllers
 {
@@ -136,8 +138,25 @@ namespace Oralink.Controllers
 
             return Ok(result);
         }
+        //****
+        [HttpGet("students/file/{fileId}")]
+        [Authorize(Roles = "Supervisor")]
+        public async Task<IActionResult> GetStudentFileById( long fileId)
+        {
+            // جلب الملف إذا كان ملك للطالب ومش معمول Submit
+            var file = await _dbContext.PatientFiles
+                .FirstOrDefaultAsync(f => f.FileId == fileId && !f.IsSubmitted);
 
-    }
+            if (file == null)
+                return NotFound(new { Message = "File not found or already submitted" });
+
+            return Ok(file);
+        }
+
+
+       
+ 
+}
 
 }
 
