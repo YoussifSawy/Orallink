@@ -181,6 +181,7 @@ namespace Oralink.Controllers
                 return new
                 {
                     FileId = f.FileId,
+                    StudentId = f.StudentId,
                     PatientName = f.PatientName,
                     StudentName = f.Student.Name,
                     lastProcedureName = lastStep?.Title ?? "No procedure",
