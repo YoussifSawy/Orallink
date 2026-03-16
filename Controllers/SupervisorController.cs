@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore;
 using Oralink.DTOs.Supervisor;
 using Oralink.DTOs.Supervisor.Oralink.DTOs.Supervisor;
 using Oralink.Models;
@@ -22,24 +21,7 @@ namespace Oralink.Controllers
             _dbContext = dbContext;
         }
 
-        /*  [HttpGet("students")]
-          [Authorize(Roles = "Supervisor")]
-          public async Task<IActionResult> GetStudents()
-          {
-              var students = await _dbContext.Users
-                  .Where(u => u.Role == "Student")
-                  .Select(s => new StudentsListDto
-                  {
-                      Id = s.Id,
-                      Name = s.Name,
-                      Email = s.Email,
-                      FilesCount = _dbContext.PatientFiles
-                          .Count(f => f.StudentId == s.Id)
-                  })
-                  .ToListAsync();
-
-              return Ok(students);
-          }*/
+     
 
         [HttpGet("students")]
         [Authorize(Roles = "Supervisor")]
@@ -60,22 +42,7 @@ namespace Oralink.Controllers
             return Ok(students);
         }
 
-        /* [HttpGet("students/student-card")]
-     [Authorize(Roles = "Supervisor")]
-     public async Task<IActionResult> GetStudentCards()
-     {
-         var students = await _dbContext.Users
-             .Where(u => u.Role == "Student")
-             .Select(s => new
-             {
-                 Name = s.Name,
-                 Email = s.Email,
-                 SavedFilesCount = s.PatientFiles.Count(f => !f.IsSubmitted) // الملفات اللي متعملهاش submit
-             })
-             .ToListAsync();
-
-         return Ok(students);
-     }*/
+     
         [HttpGet("students/{id}/student-card")]
         [Authorize(Roles = "Supervisor")]
         public async Task<IActionResult> GetStudentCard(int id)
@@ -108,25 +75,7 @@ namespace Oralink.Controllers
         // Get all files of a student by student ID
         // Only show files that are saved but not submitted
         // ===============================
-        /*[HttpGet("students/{studentId}/files")]
-        [Authorize(Roles = "Supervisor")]
-        public async Task<IActionResult> GetStudentFiles(int studentId)
-        {
-            var files = await _dbContext.PatientFiles
-                .Where(f => f.StudentId == studentId && !f.IsSubmitted) // show only saved files
-                .Select(f => new StudentFileDto
-                {
-                    FileId = f.FileId,
-                    PatientName = f.PatientName,
-                    CreationDate = f.CreationDate.ToString("yyyy-MM-dd HH:mm:ss")
-                })
-                .ToListAsync();
-
-            if (!files.Any())
-                return NotFound(new { Message = "No saved files found for this student" });
-
-            return Ok(files);
-        }*/
+     
         [HttpGet("students/{id}/files")]
         [Authorize(Roles = "Supervisor")]
         public async Task<IActionResult> GetStudentFiles(int id)
@@ -287,10 +236,35 @@ namespace Oralink.Controllers
 
         return Ok(result);
     }
+        //
+        [HttpPatch("files/{fileId}/treatment-procedures")]
+        [Authorize(Roles = "Supervisor")]
+        public async Task<IActionResult> UpdateTreatmentProcedures(
+            long fileId,
+            UpdateTreatmentProceduresDto dto)
+        {
+            if (dto == null || string.IsNullOrWhiteSpace(dto.TreatmentProcedures))
+                return BadRequest(new { Message = "TreatmentProcedures cannot be null or empty" });
+
+            var file = await _dbContext.PatientFiles
+                .FirstOrDefaultAsync(f => f.FileId == fileId);
+
+            if (file == null)
+                return NotFound(new { Message = "File not found" });
+
+            // تعديل العمود فقط
+            file.TreatmentProcedures = dto.TreatmentProcedures;
+
+            await _dbContext.SaveChangesAsync();
+
+            return Ok(new
+            {
+                Message = "Treatment procedures updated successfully"
+            });
+        }
 
 
-
-}
+    }
 
 }
 
