@@ -13,21 +13,23 @@ public class DashboardController : ControllerBase
     private readonly AppDbContext _dbContext;
     private readonly IUserService _userService;
     private readonly IDashboardService _dashboardService;
-
+    private readonly IPatientFileService _patientFileService; // add this
     public DashboardController(
-        AppDbContext dbContext,
-        IUserService userService,
-        IDashboardService dashboardService)
+     AppDbContext dbContext,
+     IUserService userService,
+     IDashboardService dashboardService,
+     IPatientFileService patientFileService) // add this parameter
     {
         _dbContext = dbContext;
         _userService = userService;
         _dashboardService = dashboardService;
+        _patientFileService = patientFileService; // assign it
     }
 
     // ===============================
     // Overview statistics
     // ===============================
-    
+
     [HttpGet("overview")]
     [Authorize(Roles = "Head of Department")]
     public async Task<IActionResult> GetOverview()
@@ -35,12 +37,27 @@ public class DashboardController : ControllerBase
         var data = await _dashboardService.GetOverview();
         return Ok(data);
     }
-   
+
     [HttpGet("students")]
     public async Task<IActionResult> GetAllStudents()
     {
-        var students = await _dashboardService.GetAllStudents();
-        return Ok(students);
+        var studentsWithFiles = await _dbContext.Users
+            .Where(u => u.Role == "Student")
+            .GroupJoin(
+                _dbContext.PatientFiles.Where(f => f.IsSubmitted),
+                student => student.Id,
+                file => file.StudentId,
+                (student, files) => new StudentSummaryDto
+                {
+                    StudentId = student.Id,
+                    Name = student.Name,
+                    Email = student.Email,
+                    SubmittedFilesCount = files.Count()
+                }
+            )
+            .ToListAsync();
+
+        return Ok(studentsWithFiles);
     }
 
     // ===============================
@@ -50,9 +67,32 @@ public class DashboardController : ControllerBase
     [HttpGet("students/{id}")]
     public async Task<IActionResult> GetStudentDetails(int id)
     {
-        var student = await _dashboardService.GetStudentDetails(id);
-        if (student == null) return NotFound();
-        return Ok(student);
+        var studentEntity = await _dbContext.Users
+            .Include(u => u.PatientFiles)
+            .FirstOrDefaultAsync(u => u.Id == id && u.Role == "Student");
+
+        if (studentEntity == null)
+            return NotFound(new { Message = "Student not found" });
+
+        var submittedFilesCount = studentEntity.PatientFiles.Count(f => f.IsSubmitted);
+        var gradedFiles = studentEntity.PatientFiles
+            .Where(f => f.IsSubmitted && f.DoctorGrade != null)
+            .ToList();
+
+        var gradedFilesCount = gradedFiles.Count;
+        var averageGrade = gradedFilesCount > 0 ? gradedFiles.Average(f => f.DoctorGrade.Value) : 0;
+
+        var studentDto = new StudentSummaryDto
+        {
+            StudentId = studentEntity.Id,
+            Name = studentEntity.Name,
+            Email = studentEntity.Email,
+            SubmittedFilesCount = submittedFilesCount,
+            GradedFilesCount = gradedFilesCount,
+            AverageGrade = averageGrade
+        };
+
+        return Ok(studentDto);
     }
 
     // ===============================
@@ -62,16 +102,14 @@ public class DashboardController : ControllerBase
     [HttpGet("students/{id}/files")]
     public async Task<IActionResult> GetStudentFiles(int id)
     {
-        var files = await _dbContext.PatientFiles
-            .Where(f => f.StudentId == id && f.IsSubmitted) // IMPORTANT
-            .ToListAsync();
+        var files = await _patientFileService.GetSubmittedByStudentId(id); // use service
 
         var result = files.Select(f => new StudentFileDto
         {
             FileId = f.FileId,
             PatientName = f.PatientName,
             CreationDate = f.CreationDate.ToString("yyyy-MM-dd HH:mm:ss"),
-            SubmittedDate = f.SubmittedDate?.ToString("yyyy-MM-dd HH:mm:ss"),  // formatted here
+            SubmittedDate = f.SubmittedDate?.ToString("yyyy-MM-dd HH:mm:ss"),
             Graded = f.DoctorGrade.HasValue,
             Grade = f.DoctorGrade
         });
@@ -190,41 +228,40 @@ public class DashboardController : ControllerBase
     }
 
     // ===============================
-    // Top 5 students
+    // Top 5 Students
     // ===============================
-
     [HttpGet("students/top-5")]
     [Authorize(Roles = "Head of Department")]
     public async Task<IActionResult> GetTop5Students()
     {
+        // Include patient files to avoid EF Core translation issues
         var students = await _dbContext.Users
             .Where(u => u.Role == "Student")
             .Include(u => u.PatientFiles)
             .ToListAsync();
 
-        var result = students
-            .Select(u => new StudentGradeSummaryDto
+        var top5 = students
+            .Select(u =>
             {
-                Name = u.Name,
-                TotalFiles = u.PatientFiles.Count(f => f.IsSubmitted),
-
-                AverageGrade = u.PatientFiles
-                    .Where(f => f.IsSubmitted && f.DoctorGrade != null)
-                    .Select(f => f.DoctorGrade.Value)
-                    .DefaultIfEmpty(0)
-                    .Average()
+                var submittedFiles = u.PatientFiles.Where(f => f.IsSubmitted).ToList();
+                var gradedFiles = submittedFiles.Where(f => f.DoctorGrade.HasValue).ToList();
+                return new StudentGradeSummaryDto
+                {
+                    Name = u.Name,
+                    TotalFiles = submittedFiles.Count,
+                    AverageGrade = gradedFiles.Any() ? gradedFiles.Average(f => f.DoctorGrade.Value) : 0
+                };
             })
             .OrderByDescending(s => s.AverageGrade)
             .Take(5)
             .ToList();
 
-        return Ok(result);
+        return Ok(top5);
     }
 
     // ===============================
-    // Bottom 5 students
+    // Bottom 5 Students
     // ===============================
-
     [HttpGet("students/bottom-5")]
     [Authorize(Roles = "Head of Department")]
     public async Task<IActionResult> GetBottom5Students()
@@ -234,41 +271,79 @@ public class DashboardController : ControllerBase
             .Include(u => u.PatientFiles)
             .ToListAsync();
 
-        var result = students
-            .Select(u => new StudentGradeSummaryDto
+        var bottom5 = students
+            .Select(u =>
             {
-                Name = u.Name,
-                TotalFiles = u.PatientFiles.Count(f => f.IsSubmitted),
-
-                AverageGrade = u.PatientFiles
-                    .Where(f => f.IsSubmitted && f.DoctorGrade != null)
-                    .Select(f => f.DoctorGrade.Value)
-                    .DefaultIfEmpty(0)
-                    .Average()
+                var submittedFiles = u.PatientFiles.Where(f => f.IsSubmitted).ToList();
+                var gradedFiles = submittedFiles.Where(f => f.DoctorGrade.HasValue).ToList();
+                return new StudentGradeSummaryDto
+                {
+                    Name = u.Name,
+                    TotalFiles = submittedFiles.Count,
+                    AverageGrade = gradedFiles.Any() ? gradedFiles.Average(f => f.DoctorGrade.Value) : 0
+                };
             })
             .OrderBy(s => s.AverageGrade)
             .Take(5)
             .ToList();
 
-        return Ok(result);
+        return Ok(bottom5);
     }
 
+    // ===============================
+    // Pass/Fail Stats
+    // ===============================
     [HttpGet("students/pass-fail")]
     [Authorize(Roles = "Head of Department")]
-    public async Task<IActionResult> GetPassFail()
+    public async Task<IActionResult> GetPassFailStats()
     {
-        var data = await _dashboardService.GetPassFailStatistics();
-        return Ok(data);
+        var students = await _dbContext.Users
+            .Where(u => u.Role == "Student")
+            .Include(u => u.PatientFiles)
+            .ToListAsync();
+
+        int passCount = 0, failCount = 0;
+
+        foreach (var student in students)
+        {
+            // Only consider submitted and graded files
+            var gradedFiles = student.PatientFiles
+                .Where(f => f.IsSubmitted && f.DoctorGrade.HasValue)
+                .ToList();
+
+            // Average of the student's graded files
+            var averageGrade = gradedFiles.Any() ? gradedFiles.Average(f => f.DoctorGrade.Value) : 0;
+
+            // Pass if average >= 60
+            if (averageGrade >= 60) passCount++;
+            else failCount++;
+        }
+
+        return Ok(new { Pass = passCount, Fail = failCount });
     }
 
+    // ===============================
+    // Grade Distribution
+    // ===============================
     [HttpGet("students/grade-distribution")]
     [Authorize(Roles = "Head of Department")]
     public async Task<IActionResult> GetGradeDistribution()
     {
-        var data = await _dashboardService.GetGradeDistribution();
-        return Ok(data);
-    }
+        var files = await _dbContext.PatientFiles
+            .Where(f => f.IsSubmitted && f.DoctorGrade.HasValue)
+            .ToListAsync();
 
+        var distribution = new
+        {
+            Grades0to49 = files.Count(f => f.DoctorGrade.Value < 50),
+            Grades50to59 = files.Count(f => f.DoctorGrade.Value >= 50 && f.DoctorGrade.Value < 60),
+            Grades60to69 = files.Count(f => f.DoctorGrade.Value >= 60 && f.DoctorGrade.Value < 70),
+            Grades70to79 = files.Count(f => f.DoctorGrade.Value >= 70 && f.DoctorGrade.Value < 80),
+            Grades80to100 = files.Count(f => f.DoctorGrade.Value >= 80)
+        };
+
+        return Ok(distribution);
+    }
     [HttpGet("files/graded")]
     public async Task<IActionResult> GetGradedFiles()
     {

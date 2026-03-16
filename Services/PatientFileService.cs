@@ -104,5 +104,21 @@ namespace Oralink.Services
             await _db.SaveChangesAsync();
             return true;
         }
+
+        // Only submitted files for a student
+        public async Task<IEnumerable<PatientFiles>> GetSubmittedByStudentId(int studentId)
+        {
+            return await _db.PatientFiles
+                .Where(f => f.StudentId == studentId && f.IsSubmitted) // ✅ only submitted
+                .ToListAsync();
+        }
+
+        // Only a submitted file by ID
+        public async Task<PatientFiles?> GetSubmittedById(long fileId, int studentId)
+        {
+            return await _db.PatientFiles
+                .FirstOrDefaultAsync(f => f.FileId == fileId && f.StudentId == studentId && f.IsSubmitted);
+        }
+
     }
 }

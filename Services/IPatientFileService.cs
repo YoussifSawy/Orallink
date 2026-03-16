@@ -8,4 +8,6 @@ public interface IPatientFileService
     Task<IEnumerable<PatientFiles>> GetByStudentId(int studentId);
     Task<PatientFiles?> GetById(long fileId, int studentId);
     Task<bool> Submit(long fileId, int studentId);
+    Task<IEnumerable<PatientFiles>> GetSubmittedByStudentId(int studentId);
+    Task<PatientFiles?> GetSubmittedById(long fileId, int studentId);
 }
