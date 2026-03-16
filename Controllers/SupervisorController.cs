@@ -42,40 +42,51 @@ namespace Oralink.Controllers
             return Ok(students);
         }
 
-     
+
         [HttpGet("students/{id}/student-card")]
         [Authorize(Roles = "Supervisor")]
         public async Task<IActionResult> GetStudentCard(int id)
         {
-            var student = await _dbContext.Users
-                .Where(u => u.Role == "Student" && u.Id == id)
-                .Select(s => new
-                {
-                    Id = s.Id,
-                    Name = s.Name,
-                    Email = s.Email,
+            var studentEntity = await _dbContext.Users
+                .Include(s => s.PatientFiles) // نحتاج تحميل الملفات
+                .FirstOrDefaultAsync(u => u.Role == "Student" && u.Id == id);
 
-                    // الملفات المتسيفة فقط
-                    SavedFilesCount = s.PatientFiles.Count(f => !f.IsSubmitted),
-
-                    // الملفات اللي فيها steps محتاجة approve
-                    PendingFilesCount = s.PatientFiles.Count(f =>
-                        !f.IsSubmitted &&
-                        f.TreatmentProcedures != null &&
-                        f.TreatmentProcedures != "")
-                })
-                .FirstOrDefaultAsync();
-
-            if (student == null)
+            if (studentEntity == null)
                 return NotFound(new { Message = "Student not found" });
 
-            return Ok(student);
+            var options = new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            };
+
+            int pendingFilesCount = 0;
+
+            foreach (var file in studentEntity.PatientFiles.Where(f => !f.IsSubmitted && !string.IsNullOrEmpty(f.TreatmentProcedures)))
+            {
+                var steps = JsonSerializer.Deserialize<List<ProcedureStep>>(file.TreatmentProcedures, options)
+                            ?? new List<ProcedureStep>();
+
+                // إذا كان هناك خطوة واحدة على الأقل Pending → الملف يعتبر Pending
+                if (steps.Any(step => string.IsNullOrEmpty(step.Status) || step.Status == "pending"))
+                    pendingFilesCount++;
+            }
+
+            var result = new
+            {
+                Id = studentEntity.Id,
+                Name = studentEntity.Name,
+                Email = studentEntity.Email,
+                SavedFilesCount = studentEntity.PatientFiles.Count(f => !f.IsSubmitted),
+                PendingFilesCount = pendingFilesCount
+            };
+
+            return Ok(result);
         }
         // ===============================
         // Get all files of a student by student ID
         // Only show files that are saved but not submitted
         // ===============================
-     
+
         [HttpGet("students/{id}/files")]
         [Authorize(Roles = "Supervisor")]
         public async Task<IActionResult> GetStudentFiles(int id)
@@ -140,12 +151,12 @@ namespace Oralink.Controllers
                 file.MedicalHistory,
                 file.DentalHistory,
                 file.TreatmentProcedures,
-                file.CreationDate,
+                CreationDate = file.CreationDate.ToString("yyyy-MM-dd HH:mm:ss"),
                 file.AiGrade,
                 file.DoctorGrade,
                 file.FeedBack,
                 file.IsSubmitted,
-                file.SubmittedDate,
+                SubmittedDate = file.SubmittedDate != null ? file.SubmittedDate.Value.ToString("yyyy-MM-dd HH:mm:ss"): null,
 
                 student = new
                 {
@@ -192,50 +203,55 @@ namespace Oralink.Controllers
             return Ok(result);
         }
 
-   
 
-[HttpGet("procedures/pending")]
-    [Authorize(Roles = "Supervisor")]
-    public async Task<IActionResult> GetPendingProcedures()
-    {
-        var files = await _dbContext.PatientFiles
-            .Where(f => !f.IsSubmitted) // الملفات المتسيفة فقط
-            .Include(f => f.Student)
-            .ToListAsync();
 
-        var options = new JsonSerializerOptions
+        [HttpGet("procedures/pending")]
+        [Authorize(Roles = "Supervisor")]
+        public async Task<IActionResult> GetPendingProcedures()
         {
-            PropertyNameCaseInsensitive = true
-        };
+            var files = await _dbContext.PatientFiles
+                .Where(f => !f.IsSubmitted)
+                .Include(f => f.Student)
+                .ToListAsync();
 
-        var result = new List<object>();
-
-        foreach (var f in files)
-        {
-            if (string.IsNullOrEmpty(f.TreatmentProcedures))
-                continue;
-
-            var procedures = JsonSerializer.Deserialize<List<ProcedureStep>>(f.TreatmentProcedures, options);
-
-            for (int i = 0; i < procedures.Count; i++)
+            var options = new JsonSerializerOptions
             {
-                var step = procedures[i];
+                PropertyNameCaseInsensitive = true
+            };
 
-                result.Add(new
+            var result = new List<object>();
+
+            foreach (var f in files)
+            {
+                if (string.IsNullOrEmpty(f.TreatmentProcedures))
+                    continue;
+
+                var procedures = JsonSerializer.Deserialize<List<ProcedureStep>>(f.TreatmentProcedures, options)
+                                 ?? new List<ProcedureStep>();
+
+                for (int i = 0; i < procedures.Count; i++)
                 {
-                    FileId = f.FileId,
-                    StudentId = f.StudentId,
-                    PatientName = f.PatientName,
-                    StudentName = f.Student.Name,
-                    ProcedureTitle = step.Title,
-                    StepNumber = i + 1,
-                    StepDate = step.Date
-                });
-            }
-        }
+                    var step = procedures[i];
 
-        return Ok(result);
-    }
+                    if (!string.IsNullOrEmpty(step.Status) && step.Status != "pending")
+                        continue;
+
+                    result.Add(new
+                    {
+                        FileId = f.FileId,
+                        StudentId = f.StudentId,
+                        PatientName = f.PatientName,
+                        StudentName = f.Student.Name,
+                        ProcedureTitle = step.Title,
+                        StepNumber = i + 1,
+                        StepDate = step.Date,
+                        Status = step.Status
+                    });
+                }
+            }
+
+            return Ok(result);
+        }
         //
         [HttpPatch("files/{fileId}/treatment-procedures")]
         [Authorize(Roles = "Supervisor")]
