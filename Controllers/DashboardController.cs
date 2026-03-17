@@ -308,29 +308,34 @@ public class DashboardController : ControllerBase
             .Include(u => u.PatientFiles)
             .ToListAsync();
 
-       int passCount = 0, failCount = 0;
+        int passCount = 0, failCount = 0;
 
-foreach (var student in students)
-{
-    var gradedFiles = student.PatientFiles
-        .Where(f => f.IsSubmitted && f.DoctorGrade.HasValue)
-        .ToList();
+        foreach (var student in students)
+        {
+            // Only consider submitted files with grades
+            var gradedFiles = student.PatientFiles
+                .Where(f => f.IsSubmitted && f.DoctorGrade.HasValue)
+                .Select(f => f.DoctorGrade.Value)
+                .ToList();
 
-    // ✅ Ignore student completely if no graded files
-    if (!gradedFiles.Any())
-        continue;
+            // Ignore students with no graded files
+            if (!gradedFiles.Any())
+                continue;
 
-    var averageGrade = gradedFiles.Average(f => f.DoctorGrade.Value);
+            // Calculate average
+            double averageGrade = gradedFiles.Average();
 
-    if (averageGrade >= 60) passCount++;
-    else failCount++;
-}
+            if (averageGrade >= 60)
+                passCount++;
+            else
+                failCount++;
+        }
 
-return Ok(new
-{
-    Pass = passCount,
-    Fail = failCount
-});
+        return Ok(new
+        {
+            passPercentage = passCount,
+            failPercentage = failCount
+        });
     }
 
     // ===============================
@@ -346,11 +351,11 @@ return Ok(new
 
         var distribution = new
         {
-            Grades0to49 = files.Count(f => f.DoctorGrade.Value < 50),
-            Grades50to59 = files.Count(f => f.DoctorGrade.Value >= 50 && f.DoctorGrade.Value < 60),
-            Grades60to69 = files.Count(f => f.DoctorGrade.Value >= 60 && f.DoctorGrade.Value < 70),
-            Grades70to79 = files.Count(f => f.DoctorGrade.Value >= 70 && f.DoctorGrade.Value < 80),
-            Grades80to100 = files.Count(f => f.DoctorGrade.Value >= 80)
+            count0to59 = files.Count(f => f.DoctorGrade.Value >= 0 && f.DoctorGrade.Value <= 59),
+            count60to69 = files.Count(f => f.DoctorGrade.Value >= 60 && f.DoctorGrade.Value <= 69),
+            count70to79 = files.Count(f => f.DoctorGrade.Value >= 70 && f.DoctorGrade.Value <= 79),
+            count80to89 = files.Count(f => f.DoctorGrade.Value >= 80 && f.DoctorGrade.Value <= 89),
+            count90to100 = files.Count(f => f.DoctorGrade.Value >= 90 && f.DoctorGrade.Value <= 100)
         };
 
         return Ok(distribution);
