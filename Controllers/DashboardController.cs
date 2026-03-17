@@ -241,20 +241,23 @@ public class DashboardController : ControllerBase
             .ToListAsync();
 
         var top5 = students
-            .Select(u =>
-            {
-                var submittedFiles = u.PatientFiles.Where(f => f.IsSubmitted).ToList();
-                var gradedFiles = submittedFiles.Where(f => f.DoctorGrade.HasValue).ToList();
-                return new StudentGradeSummaryDto
-                {
-                    Name = u.Name,
-                    TotalFiles = submittedFiles.Count,
-                    AverageGrade = gradedFiles.Any() ? gradedFiles.Average(f => f.DoctorGrade.Value) : 0
-                };
-            })
-            .OrderByDescending(s => s.AverageGrade)
-            .Take(5)
-            .ToList();
+     .Select(u =>
+     {
+         var gradedFiles = u.PatientFiles
+             .Where(f => f.IsSubmitted && f.DoctorGrade.HasValue)
+             .ToList();
+
+         return new StudentGradeSummaryDto
+         {
+             Name = u.Name,
+             TotalFiles = gradedFiles.Count,
+             AverageGrade = gradedFiles.Any()? gradedFiles.Average(f => f.DoctorGrade.Value): (double?)null
+         };
+     })
+     .Where(s => s.AverageGrade.HasValue) // ✅ ignore ungraded students
+     .OrderByDescending(s => s.AverageGrade)
+     .Take(5)
+     .ToList();
 
         return Ok(top5);
     }
@@ -272,20 +275,23 @@ public class DashboardController : ControllerBase
             .ToListAsync();
 
         var bottom5 = students
-            .Select(u =>
-            {
-                var submittedFiles = u.PatientFiles.Where(f => f.IsSubmitted).ToList();
-                var gradedFiles = submittedFiles.Where(f => f.DoctorGrade.HasValue).ToList();
-                return new StudentGradeSummaryDto
-                {
-                    Name = u.Name,
-                    TotalFiles = submittedFiles.Count,
-                    AverageGrade = gradedFiles.Any() ? gradedFiles.Average(f => f.DoctorGrade.Value) : 0
-                };
-            })
-            .OrderBy(s => s.AverageGrade)
-            .Take(5)
+    .Select(u =>
+    {
+        var gradedFiles = u.PatientFiles
+            .Where(f => f.IsSubmitted && f.DoctorGrade.HasValue)
             .ToList();
+
+        return new StudentGradeSummaryDto
+        {
+            Name = u.Name,
+            TotalFiles = gradedFiles.Count,
+            AverageGrade = gradedFiles.Any() ? gradedFiles.Average(f => f.DoctorGrade.Value): (double?)null
+        };
+    })
+    .Where(s => s.AverageGrade.HasValue) // ✅ ignore
+    .OrderBy(s => s.AverageGrade)
+    .Take(5)
+    .ToList();
 
         return Ok(bottom5);
     }
@@ -302,24 +308,29 @@ public class DashboardController : ControllerBase
             .Include(u => u.PatientFiles)
             .ToListAsync();
 
-        int passCount = 0, failCount = 0;
+       int passCount = 0, failCount = 0;
 
-        foreach (var student in students)
-        {
-            // Only consider submitted and graded files
-            var gradedFiles = student.PatientFiles
-                .Where(f => f.IsSubmitted && f.DoctorGrade.HasValue)
-                .ToList();
+foreach (var student in students)
+{
+    var gradedFiles = student.PatientFiles
+        .Where(f => f.IsSubmitted && f.DoctorGrade.HasValue)
+        .ToList();
 
-            // Average of the student's graded files
-            var averageGrade = gradedFiles.Any() ? gradedFiles.Average(f => f.DoctorGrade.Value) : 0;
+    // ✅ Ignore student completely if no graded files
+    if (!gradedFiles.Any())
+        continue;
 
-            // Pass if average >= 60
-            if (averageGrade >= 60) passCount++;
-            else failCount++;
-        }
+    var averageGrade = gradedFiles.Average(f => f.DoctorGrade.Value);
 
-        return Ok(new { Pass = passCount, Fail = failCount });
+    if (averageGrade >= 60) passCount++;
+    else failCount++;
+}
+
+return Ok(new
+{
+    Pass = passCount,
+    Fail = failCount
+});
     }
 
     // ===============================
