@@ -125,13 +125,60 @@ public class DashboardController : ControllerBase
     public async Task<IActionResult> GetFileById(long id)
     {
         var file = await _dbContext.PatientFiles
-            .Include(f => f.Student)
-            .FirstOrDefaultAsync(f => f.FileId == id && f.IsSubmitted);
+      .Include(f => f.Student)
+      .Include(f => f.PatientImages) // Add this
+      .FirstOrDefaultAsync(f => f.FileId == id && f.IsSubmitted);
 
         if (file == null)
             return NotFound(new { Message = "File not found" });
 
-        return Ok(file);
+        return Ok(new
+        {
+            file.FileId,
+            file.StudentId,
+            file.PatientName,
+            file.Gender,
+            file.MaritalStatus,
+            file.BirthDate,
+            file.Occupation,
+            file.Address,
+            file.Phone,
+            file.Department,
+            file.PhysicianName,
+            file.PhysicianPhone,
+            file.LastVisit,
+            file.ReasonForVisit,
+            file.ChiefComplaint,
+            file.Onset,
+            file.Course,
+            file.Severity,
+            file.Distribution,
+            file.PrecipitatingFactors,
+            file.RelievingFactors,
+            file.LocationAndRadiation,
+            file.AssociatedSymptoms,
+            file.PreviousTreatment,
+            PrePatientImages = file.PatientImages
+                .Where(i => i.ImageType == "Pre")
+                .Select(i => i.ImageUrl)
+                .ToList(),
+            PostPatientImages = file.PatientImages
+                .Where(i => i.ImageType == "Post")
+                .Select(i => i.ImageUrl)
+                .ToList(),
+            file.XRay,
+            file.DepartmentData,
+            file.MedicalHistory,
+            file.DentalHistory,
+            file.TreatmentProcedures,
+            CreationDate = file.CreationDate.ToString("yyyy-MM-dd HH:mm:ss"),
+            file.AiGrade,
+            file.DoctorGrade,
+            file.FeedBack,
+            file.IsSubmitted,
+            SubmittedDate = file.SubmittedDate != null ? file.SubmittedDate.Value.ToString("yyyy-MM-dd HH:mm:ss") : null,
+            Student = new { file.Student.Name }
+        });
     }
 
     [HttpPatch("file/{id}/grade")]
@@ -345,17 +392,22 @@ public class DashboardController : ControllerBase
     [Authorize(Roles = "Head of Department")]
     public async Task<IActionResult> GetGradeDistribution()
     {
-        var files = await _dbContext.PatientFiles
+        var studentAverages = await _dbContext.PatientFiles
             .Where(f => f.IsSubmitted && f.DoctorGrade.HasValue)
+            .GroupBy(f => f.StudentId)
+            .Select(g => new
+            {
+                Average = g.Average(f => f.DoctorGrade.Value)
+            })
             .ToListAsync();
 
         var distribution = new
         {
-            count0to59 = files.Count(f => f.DoctorGrade.Value >= 0 && f.DoctorGrade.Value <= 59),
-            count60to69 = files.Count(f => f.DoctorGrade.Value >= 60 && f.DoctorGrade.Value <= 69),
-            count70to79 = files.Count(f => f.DoctorGrade.Value >= 70 && f.DoctorGrade.Value <= 79),
-            count80to89 = files.Count(f => f.DoctorGrade.Value >= 80 && f.DoctorGrade.Value <= 89),
-            count90to100 = files.Count(f => f.DoctorGrade.Value >= 90 && f.DoctorGrade.Value <= 100)
+            count0to59 = studentAverages.Count(s => s.Average >= 0 && s.Average <= 59),
+            count60to69 = studentAverages.Count(s => s.Average >= 60 && s.Average <= 69),
+            count70to79 = studentAverages.Count(s => s.Average >= 70 && s.Average <= 79),
+            count80to89 = studentAverages.Count(s => s.Average >= 80 && s.Average <= 89),
+            count90to100 = studentAverages.Count(s => s.Average >= 90 && s.Average <= 100)
         };
 
         return Ok(distribution);

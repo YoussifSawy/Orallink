@@ -9,27 +9,33 @@ namespace Oralink.Services
 
         public DbSet<User> Users { get; set; }
         public DbSet<PatientFiles> PatientFiles { get; set; }
+        public DbSet<PatientImages> PatientImages { get; set; } // Add this
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
-        {
-            // تعريف Primary Keys
-            modelBuilder.Entity<User>().HasKey(u => u.Id);
-            modelBuilder.Entity<PatientFiles>().HasKey(p => p.FileId);
+{
+    modelBuilder.Entity<User>().HasKey(u => u.Id);
+    modelBuilder.Entity<PatientFiles>().HasKey(p => p.FileId);
 
-            // إذا أردت التعامل مع DateOnly في SQL Server
-            modelBuilder.Entity<PatientFiles>()
-                .Property(p => p.BirthDate)
-                .HasConversion(
-                    v => v.HasValue ? v.Value.ToDateTime(TimeOnly.MinValue) : (DateTime?)null,
-                    v => v.HasValue ? DateOnly.FromDateTime(v.Value) : (DateOnly?)null
-                );
+    modelBuilder.Entity<PatientFiles>()
+        .Property(p => p.BirthDate)
+        .HasConversion(
+            v => v.HasValue ? v.Value.ToDateTime(TimeOnly.MinValue) : (DateTime?)null,
+            v => v.HasValue ? DateOnly.FromDateTime(v.Value) : (DateOnly?)null
+        );
 
-            modelBuilder.Entity<PatientFiles>()
-                .Property(p => p.LastVisit)
-                .HasConversion(
-                    v => v.HasValue ? v.Value.ToDateTime(TimeOnly.MinValue) : (DateTime?)null,
-                    v => v.HasValue ? DateOnly.FromDateTime(v.Value) : (DateOnly?)null
-                );
-        }
+    modelBuilder.Entity<PatientFiles>()
+        .Property(p => p.LastVisit)
+        .HasConversion(
+            v => v.HasValue ? v.Value.ToDateTime(TimeOnly.MinValue) : (DateTime?)null,
+            v => v.HasValue ? DateOnly.FromDateTime(v.Value) : (DateOnly?)null
+        );
+
+    // Add this:
+    modelBuilder.Entity<PatientImages>()
+        .HasOne(i => i.PatientFile)
+        .WithMany(f => f.PatientImages)
+        .HasForeignKey(i => i.FileId)
+        .OnDelete(DeleteBehavior.Cascade);
+}
     }
 }

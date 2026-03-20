@@ -133,8 +133,14 @@ namespace Oralink.Services
 
                 foreach (var file in patientFiles)
                 {
-                    DeleteImage(file.PrePatientImage);
-                    DeleteImage(file.PostPatientImage);
+                    // Delete all Pre and Post images from server
+                    var images = await _context.PatientImages
+                        .Where(i => i.FileId == file.FileId)
+                        .ToListAsync();
+
+                    foreach (var image in images)
+                        DeleteImage(image.ImageUrl);
+
                     DeleteImage(file.XRay);
                 }
 

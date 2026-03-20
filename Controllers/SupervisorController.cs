@@ -113,6 +113,7 @@ namespace Oralink.Controllers
         {
             var file = await _dbContext.PatientFiles
                 .Include(f => f.Student)
+                .Include(f => f.PatientImages) // Add this
                 .FirstOrDefaultAsync(f => f.FileId == fileId && !f.IsSubmitted);
 
             if (file == null)
@@ -144,8 +145,14 @@ namespace Oralink.Controllers
                 file.LocationAndRadiation,
                 file.AssociatedSymptoms,
                 file.PreviousTreatment,
-                file.PrePatientImage,
-                file.PostPatientImage,
+                PrePatientImages = file.PatientImages
+                  .Where(i => i.ImageType == "Pre")
+                  .Select(i => i.ImageUrl)
+                  .ToList(),
+                PostPatientImages = file.PatientImages
+                .Where(i => i.ImageType == "Post")
+                .Select(i => i.ImageUrl)
+                .ToList(),
                 file.XRay,
                 file.DepartmentData,
                 file.MedicalHistory,

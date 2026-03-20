@@ -46,10 +46,8 @@ namespace Oralink.Models
         public string AssociatedSymptoms { get; set; }
         public string PreviousTreatment { get; set; }
 
-        [Required]
-        public string PrePatientImage { get; set; } // required
+        public ICollection<PatientImages> PatientImages { get; set; }
 
-        public string? PostPatientImage { get; set; } // optional
         public string? XRay { get; set; }            // optional
 
         public string? DepartmentData { get; set; }   // JSON

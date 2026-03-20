@@ -1,9 +1,8 @@
 ﻿using Oralink.Models;
-
 public interface IPatientFileService
 {
-    Task<long> Create(int studentId, PatientFiles patientFile);
-    Task<bool> Update(long fileId, int studentId, PatientFiles patientFile);
+    Task<long> Create(int studentId, PatientFiles patientFile, List<string> preImageUrls, List<string> postImageUrls);
+    Task<bool> Update(long fileId, int studentId, PatientFiles patientFile, List<string>? preImageUrls, List<string>? postImageUrls, bool deletePreImages, bool deletePostImages);
     Task<PatientFiles?> GetByStudentAndPatientName(int studentId, string patientName);
     Task<IEnumerable<PatientFiles>> GetByStudentId(int studentId);
     Task<PatientFiles?> GetById(long fileId, int studentId);

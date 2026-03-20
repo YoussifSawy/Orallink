@@ -34,8 +34,12 @@ namespace Oralink.DTOs
         public string ?PreviousTreatment { get; set; }
         public DateOnly? LastVisit { get; set; }
 
-        public IFormFile? PrePatientImage { get; set; }
-        public IFormFile? PostPatientImage { get; set; }
+        [Required]
+        [MaxLength(5, ErrorMessage = "You can upload up to 5 Pre images only.")]
+        public List<IFormFile> PrePatientImages { get; set; }  // min 1, max 5 — required
+
+        [MaxLength(5, ErrorMessage = "You can upload up to 5 Post images only.")]
+        public List<IFormFile>? PostPatientImages { get; set; } // optional at create, max 5
         public IFormFile? XRay { get; set; }
 
 

@@ -35,11 +35,40 @@ namespace Oralink.Controllers
             if (existingFile != null)
                 return BadRequest(new { Message = "A file already exists and is not submitted yet." });
 
-            // ✅ Save images directly from DTO
-            var preImageUrl = await SaveImage(dto.PrePatientImage);
-            if (string.IsNullOrEmpty(preImageUrl))
-                return BadRequest(new { Message = "PrePatientImage is required." });
-            var postImageUrl = await SaveImage(dto.PostPatientImage);
+            // ===== Validate Pre Images =====
+            if (dto.PrePatientImages == null || dto.PrePatientImages.Count == 0)
+                return BadRequest(new { Message = "At least one Pre image is required." });
+
+            if (dto.PrePatientImages.Count > 5)
+                return BadRequest(new { Message = "You can upload up to 5 Pre images only." });
+
+            // ===== Save Pre Images =====
+            var preImageUrls = new List<string>();
+            foreach (var img in dto.PrePatientImages)
+            {
+                var url = await SaveImage(img);
+                if (url == null)
+                    return BadRequest(new { Message = "Invalid image format. Only jpg, jpeg, png allowed." });
+                preImageUrls.Add(url);
+            }
+
+            // ===== Save Post Images (optional at create) =====
+            var postImageUrls = new List<string>();
+            if (dto.PostPatientImages != null && dto.PostPatientImages.Count > 0)
+            {
+                if (dto.PostPatientImages.Count > 5)
+                    return BadRequest(new { Message = "You can upload up to 5 Post images only." });
+
+                foreach (var img in dto.PostPatientImages)
+                {
+                    var url = await SaveImage(img);
+                    if (url == null)
+                        return BadRequest(new { Message = "Invalid image format. Only jpg, jpeg, png allowed." });
+                    postImageUrls.Add(url);
+                }
+            }
+
+            // ===== Save XRay (optional, single image) =====
             var xRayUrl = await SaveImage(dto.XRay);
 
             var patientFile = new PatientFiles
@@ -53,8 +82,8 @@ namespace Oralink.Controllers
                 Address = dto.Address,
                 Phone = dto.Phone,
                 Department = dto.Department,
-                PhysicianName = dto.PhysicianName ?? "",        // ← add ?? ""
-                PhysicianPhone = dto.PhysicianPhone ?? "",      // ← add ?? ""
+                PhysicianName = dto.PhysicianName ?? "",
+                PhysicianPhone = dto.PhysicianPhone ?? "",
                 ReasonForVisit = dto.ReasonForVisit ?? "",
                 ChiefComplaint = dto.ChiefComplaint ?? "",
                 Onset = dto.Onset ?? "",
@@ -66,21 +95,16 @@ namespace Oralink.Controllers
                 LocationAndRadiation = dto.LocationAndRadiation ?? "",
                 AssociatedSymptoms = dto.AssociatedSymptoms ?? "",
                 PreviousTreatment = dto.PreviousTreatment ?? "",
-
-                PrePatientImage = preImageUrl,
-                PostPatientImage = postImageUrl ?? null,
                 XRay = xRayUrl ?? null,
-
                 DepartmentData = dto.DepartmentData,
                 MedicalHistory = dto.MedicalHistory,
                 DentalHistory = dto.DentalHistory,
                 TreatmentProcedures = dto.TreatmentProcedures ?? "",
-
                 CreationDate = DateTime.UtcNow,
                 IsSubmitted = false
             };
 
-            var fileId = await _service.Create(studentId, patientFile);
+            var fileId = await _service.Create(studentId, patientFile, preImageUrls, postImageUrls);
 
             return Ok(new
             {
@@ -88,10 +112,9 @@ namespace Oralink.Controllers
                 FileId = fileId,
                 StudentId = patientFile.StudentId,
                 PatientName = patientFile.PatientName,
-                CreationDate = patientFile.CreationDate.ToString("yyyy-MM-dd HH:mm:ss") // only date + time
+                CreationDate = patientFile.CreationDate.ToString("yyyy-MM-dd HH:mm:ss")
             });
         }
-
 
         // ========================= UPDATE =========================
         [HttpPut("{fileId:long}/update")]
@@ -103,42 +126,95 @@ namespace Oralink.Controllers
             if (!ModelState.IsValid)
                 return BadRequest(ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
 
-            // ✅ 1️⃣ Get existing file from DB
+            // Get existing file
             var existingFile = await _service.GetById(fileId, studentId);
             if (existingFile == null)
                 return NotFound(new { Message = "File not found or not allowed" });
 
-            // ✅ 2️⃣ Save new images if uploaded
-            var preImageUrl = await SaveImage(dto.PrePatientImage);
-            var postImageUrl = await SaveImage(dto.PostPatientImage);
-            var xRayUrl = await SaveImage(dto.XRay);
+            // ===== Handle Pre Images =====
+            var preImageUrls = new List<string>();
+            bool deletePreImages = false;
 
-            // 2️⃣ Delete old images only if a new one was uploaded
-           
-            if (!string.IsNullOrEmpty(postImageUrl) && !string.IsNullOrEmpty(existingFile.PostPatientImage))
-                DeleteImage(existingFile.PostPatientImage);
+            if (dto.PrePatientImages != null && dto.PrePatientImages.Count > 0)
+            {
+                // Student uploaded new Pre images
+                if (dto.PrePatientImages.Count > 5)
+                    return BadRequest(new { Message = "You can upload up to 5 Pre images only." });
+
+                foreach (var img in dto.PrePatientImages)
+                {
+                    var url = await SaveImage(img);
+                    if (url == null)
+                        return BadRequest(new { Message = "Invalid image format. Only jpg, jpeg, png allowed." });
+                    preImageUrls.Add(url);
+                }
+
+                // Delete old Pre images from server
+                var oldPreImages = existingFile.PatientImages.Where(i => i.ImageType == "Pre").ToList();
+                foreach (var old in oldPreImages)
+                    DeleteImage(old.ImageUrl);
+            }
+            else if (dto.PrePatientImages != null && dto.PrePatientImages.Count == 0)
+            {
+                // Student cleared Pre images → delete old from server
+                var oldPreImages = existingFile.PatientImages.Where(i => i.ImageType == "Pre").ToList();
+                foreach (var old in oldPreImages)
+                    DeleteImage(old.ImageUrl);
+
+                deletePreImages = true;
+            }
+            // else dto.PrePatientImages == null → student didn't touch → keep old
+
+            // ===== Handle Post Images =====
+            var postImageUrls = new List<string>();
+            bool deletePostImages = false;
+
+            if (dto.PostPatientImages != null && dto.PostPatientImages.Count > 0)
+            {
+                // Student uploaded new Post images
+                if (dto.PostPatientImages.Count > 5)
+                    return BadRequest(new { Message = "You can upload up to 5 Post images only." });
+
+                foreach (var img in dto.PostPatientImages)
+                {
+                    var url = await SaveImage(img);
+                    if (url == null)
+                        return BadRequest(new { Message = "Invalid image format. Only jpg, jpeg, png allowed." });
+                    postImageUrls.Add(url);
+                }
+
+                // Delete old Post images from server
+                var oldPostImages = existingFile.PatientImages.Where(i => i.ImageType == "Post").ToList();
+                foreach (var old in oldPostImages)
+                    DeleteImage(old.ImageUrl);
+            }
+            else if (dto.PostPatientImages != null && dto.PostPatientImages.Count == 0)
+            {
+                // Student cleared Post images → delete old from server
+                var oldPostImages = existingFile.PatientImages.Where(i => i.ImageType == "Post").ToList();
+                foreach (var old in oldPostImages)
+                    DeleteImage(old.ImageUrl);
+
+                deletePostImages = true;
+            }
+            // else dto.PostPatientImages == null → student didn't touch → keep old
+
+            // ===== Handle XRay (single image) =====
+            var xRayUrl = await SaveImage(dto.XRay);
 
             if (!string.IsNullOrEmpty(xRayUrl) && !string.IsNullOrEmpty(existingFile.XRay))
                 DeleteImage(existingFile.XRay);
 
-            // 2️⃣ User left the field empty (no file uploaded) → delete old and leave null
-            if (dto.PostPatientImage == null && !string.IsNullOrEmpty(existingFile.PostPatientImage))
-            {
-                DeleteImage(existingFile.PostPatientImage);
-                postImageUrl = null;  // field will be null in DB
-            }
-            // 2️⃣ User left the field empty → delete old and leave null
             if (dto.XRay == null && !string.IsNullOrEmpty(existingFile.XRay))
             {
                 DeleteImage(existingFile.XRay);
-                xRayUrl = null; // field will be null in DB
+                xRayUrl = null;
             }
 
             var patientFile = new PatientFiles
             {
                 FileId = fileId,
                 StudentId = studentId,
-
                 PatientName = dto.PatientName,
                 Gender = dto.Gender,
                 MaritalStatus = dto.MaritalStatus,
@@ -147,8 +223,8 @@ namespace Oralink.Controllers
                 Address = dto.Address,
                 Phone = dto.Phone,
                 Department = dto.Department,
-                PhysicianName = dto.PhysicianName ?? "",        // ← add ?? ""
-                PhysicianPhone = dto.PhysicianPhone ?? "",      // ← add ?? ""
+                PhysicianName = dto.PhysicianName ?? "",
+                PhysicianPhone = dto.PhysicianPhone ?? "",
                 ReasonForVisit = dto.ReasonForVisit ?? "",
                 ChiefComplaint = dto.ChiefComplaint ?? "",
                 Onset = dto.Onset ?? "",
@@ -160,20 +236,18 @@ namespace Oralink.Controllers
                 LocationAndRadiation = dto.LocationAndRadiation ?? "",
                 AssociatedSymptoms = dto.AssociatedSymptoms ?? "",
                 PreviousTreatment = dto.PreviousTreatment ?? "",
-
-                // ✅ If new image uploaded use it, otherwise keep old one
-                PrePatientImage = existingFile.PrePatientImage,      // keep PrePatientImage untouched
-                PostPatientImage = postImageUrl,                    // updated logic
-                XRay = xRayUrl,                                     // updated logic
-
+                XRay = !string.IsNullOrEmpty(xRayUrl) ? xRayUrl : existingFile.XRay,
                 DepartmentData = dto.DepartmentData,
                 MedicalHistory = dto.MedicalHistory,
                 DentalHistory = dto.DentalHistory,
                 TreatmentProcedures = dto.TreatmentProcedures
-
             };
 
-            var updated = await _service.Update(fileId, studentId, patientFile);
+            var updated = await _service.Update(fileId, studentId, patientFile,
+                preImageUrls.Count > 0 ? preImageUrls : null,
+                postImageUrls.Count > 0 ? postImageUrls : null,
+                deletePreImages,
+                deletePostImages);
 
             if (!updated)
                 return NotFound(new { Message = "Patient file not found or not allowed" });
@@ -228,7 +302,52 @@ namespace Oralink.Controllers
             if (file == null)
                 return NotFound(new { Message = "File not found or access denied" });
 
-            return Ok(file);
+            return Ok(new
+            {
+                file.FileId,
+                file.StudentId,
+                file.PatientName,
+                file.Gender,
+                file.MaritalStatus,
+                file.BirthDate,
+                file.Occupation,
+                file.Address,
+                file.Phone,
+                file.Department,
+                file.PhysicianName,
+                file.PhysicianPhone,
+                file.LastVisit,
+                file.ReasonForVisit,
+                file.ChiefComplaint,
+                file.Onset,
+                file.Course,
+                file.Severity,
+                file.Distribution,
+                file.PrecipitatingFactors,
+                file.RelievingFactors,
+                file.LocationAndRadiation,
+                file.AssociatedSymptoms,
+                file.PreviousTreatment,
+                PrePatientImages = file.PatientImages
+        .Where(i => i.ImageType == "Pre")
+        .Select(i => i.ImageUrl)
+        .ToList(),
+                PostPatientImages = file.PatientImages
+        .Where(i => i.ImageType == "Post")
+        .Select(i => i.ImageUrl)
+        .ToList(),
+                file.XRay,
+                file.DepartmentData,
+                file.MedicalHistory,
+                file.DentalHistory,
+                file.TreatmentProcedures,
+                CreationDate = file.CreationDate.ToString("yyyy-MM-dd HH:mm:ss"),
+                file.AiGrade,
+                file.DoctorGrade,
+                file.FeedBack,
+                file.IsSubmitted,
+                SubmittedDate = file.SubmittedDate != null ? file.SubmittedDate.Value.ToString("yyyy-MM-dd HH:mm:ss") : null
+            });
         }
 
         // ========================= SUBMIT =========================
