@@ -131,75 +131,75 @@ namespace Oralink.Controllers
             if (existingFile == null)
                 return NotFound(new { Message = "File not found or not allowed" });
 
-            // ===== Handle Pre Images =====
-            var preImageUrls = new List<string>();
-            bool deletePreImages = false;
-
+            // ===== Validate Pre Images count =====
             if (dto.PrePatientImages != null && dto.PrePatientImages.Count > 0)
             {
-                // Student uploaded new Pre images
-                if (dto.PrePatientImages.Count > 5)
-                    return BadRequest(new { Message = "You can upload up to 5 Pre images only." });
+                var currentPreCount = existingFile.PatientImages.Count(i => i.ImageType == "Pre");
+                var deletedPreCount = dto.DeletedPreImageUrls?
+    .Split(',', StringSplitOptions.RemoveEmptyEntries).Length ?? 0;
+                var totalAfterUpdate = currentPreCount - deletedPreCount + dto.PrePatientImages.Count;
 
+                if (totalAfterUpdate > 5)
+                    return BadRequest(new { Message = "Total Pre images cannot exceed 5." });
+            }
+
+            // ===== Validate Post Images count =====
+            if (dto.PostPatientImages != null && dto.PostPatientImages.Count > 0)
+            {
+                var currentPostCount = existingFile.PatientImages.Count(i => i.ImageType == "Post");
+                var deletedPostCount = dto.DeletedPostImageUrls?
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries).Length ?? 0;
+                var totalAfterUpdate = currentPostCount - deletedPostCount + dto.PostPatientImages.Count;
+
+                if (totalAfterUpdate > 5)
+                    return BadRequest(new { Message = "Total Post images cannot exceed 5." });
+            }
+
+            // ===== Save New Pre Images =====
+            var newPreImageUrls = new List<string>();
+            if (dto.PrePatientImages != null && dto.PrePatientImages.Count > 0)
+            {
                 foreach (var img in dto.PrePatientImages)
                 {
                     var url = await SaveImage(img);
                     if (url == null)
                         return BadRequest(new { Message = "Invalid image format. Only jpg, jpeg, png allowed." });
-                    preImageUrls.Add(url);
+                    newPreImageUrls.Add(url);
                 }
-
-                // Delete old Pre images from server
-                var oldPreImages = existingFile.PatientImages.Where(i => i.ImageType == "Pre").ToList();
-                foreach (var old in oldPreImages)
-                    DeleteImage(old.ImageUrl);
             }
-            else if (dto.PrePatientImages != null && dto.PrePatientImages.Count == 0)
-            {
-                // Student cleared Pre images → delete old from server
-                var oldPreImages = existingFile.PatientImages.Where(i => i.ImageType == "Pre").ToList();
-                foreach (var old in oldPreImages)
-                    DeleteImage(old.ImageUrl);
 
-                deletePreImages = true;
-            }
-            // else dto.PrePatientImages == null → student didn't touch → keep old
-
-            // ===== Handle Post Images =====
-            var postImageUrls = new List<string>();
-            bool deletePostImages = false;
-
+            // ===== Save New Post Images =====
+            var newPostImageUrls = new List<string>();
             if (dto.PostPatientImages != null && dto.PostPatientImages.Count > 0)
             {
-                // Student uploaded new Post images
-                if (dto.PostPatientImages.Count > 5)
-                    return BadRequest(new { Message = "You can upload up to 5 Post images only." });
-
                 foreach (var img in dto.PostPatientImages)
                 {
                     var url = await SaveImage(img);
                     if (url == null)
                         return BadRequest(new { Message = "Invalid image format. Only jpg, jpeg, png allowed." });
-                    postImageUrls.Add(url);
+                    newPostImageUrls.Add(url);
                 }
-
-                // Delete old Post images from server
-                var oldPostImages = existingFile.PatientImages.Where(i => i.ImageType == "Post").ToList();
-                foreach (var old in oldPostImages)
-                    DeleteImage(old.ImageUrl);
             }
-            else if (dto.PostPatientImages != null && dto.PostPatientImages.Count == 0)
-            {
-                // Student cleared Post images → delete old from server
-                var oldPostImages = existingFile.PatientImages.Where(i => i.ImageType == "Post").ToList();
-                foreach (var old in oldPostImages)
-                    DeleteImage(old.ImageUrl);
 
-                deletePostImages = true;
-            }
-            // else dto.PostPatientImages == null → student didn't touch → keep old
+            // ===== Delete old Pre images from server =====
+            var deletedPreUrls = dto.DeletedPreImageUrls?
+                .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                .Select(u => u.Trim())
+                .ToList() ?? new List<string>();
 
-            // ===== Handle XRay (single image) =====
+            foreach (var url in deletedPreUrls)
+                DeleteImage(url);
+
+            // ===== Delete old Post images from server =====
+            var deletedPostUrls = dto.DeletedPostImageUrls?
+                .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                .Select(u => u.Trim())
+                .ToList() ?? new List<string>();
+
+            foreach (var url in deletedPostUrls)
+                DeleteImage(url);
+
+            // ===== Handle XRay =====
             var xRayUrl = await SaveImage(dto.XRay);
 
             if (!string.IsNullOrEmpty(xRayUrl) && !string.IsNullOrEmpty(existingFile.XRay))
@@ -243,14 +243,18 @@ namespace Oralink.Controllers
                 TreatmentProcedures = dto.TreatmentProcedures
             };
 
-            var updated = await _service.Update(fileId, studentId, patientFile,
-                preImageUrls.Count > 0 ? preImageUrls : null,
-                postImageUrls.Count > 0 ? postImageUrls : null,
-                deletePreImages,
-                deletePostImages);
+            var updated = await _service.Update(
+    fileId,
+    studentId,
+    patientFile,
+    newPreImageUrls.Count > 0 ? newPreImageUrls : null,
+    newPostImageUrls.Count > 0 ? newPostImageUrls : null,
+    deletedPreUrls.Count > 0 ? deletedPreUrls : null,
+    deletedPostUrls.Count > 0 ? deletedPostUrls : null
+);
 
             if (!updated)
-                return NotFound(new { Message = "Patient file not found or not allowed" });
+                return BadRequest(new { Message = "Update failed or total images exceed 5." });
 
             return Ok(new { Message = "Patient file updated successfully" });
         }

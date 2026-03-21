@@ -2,7 +2,7 @@
 public interface IPatientFileService
 {
     Task<long> Create(int studentId, PatientFiles patientFile, List<string> preImageUrls, List<string> postImageUrls);
-    Task<bool> Update(long fileId, int studentId, PatientFiles patientFile, List<string>? preImageUrls, List<string>? postImageUrls, bool deletePreImages, bool deletePostImages);
+    Task<bool> Update(long fileId, int studentId, PatientFiles patientFile, List<string>? newPreImageUrls, List<string>? newPostImageUrls, List<string>? deletedPreImageUrls, List<string>? deletedPostImageUrls);
     Task<PatientFiles?> GetByStudentAndPatientName(int studentId, string patientName);
     Task<IEnumerable<PatientFiles>> GetByStudentId(int studentId);
     Task<PatientFiles?> GetById(long fileId, int studentId);

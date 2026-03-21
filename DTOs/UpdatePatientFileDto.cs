@@ -36,8 +36,10 @@ namespace Oralink.DTOs
         public string ?AssociatedSymptoms { get; set; }
         public string ?PreviousTreatment { get; set; }
 
-        public List<IFormFile>? PrePatientImages { get; set; }  // optional, max 5
-        public List<IFormFile>? PostPatientImages { get; set; } // optional, max 5
+        public List<IFormFile>? PostPatientImages { get; set; }        // new Pre images to add
+        public List<IFormFile>? PrePatientImages { get; set; }       // new Post images to add
+        public string? DeletedPreImageUrls { get; set; }   // comma separated URLs
+        public string? DeletedPostImageUrls { get; set; }  // comma separated URLs
         public IFormFile? XRay { get; set; }
 
         public string ?MedicalHistory { get; set; }   // JSON

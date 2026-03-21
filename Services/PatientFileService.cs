@@ -50,7 +50,7 @@ namespace Oralink.Services
             return patientFile.FileId;
         }
 
-        public async Task<bool> Update(long fileId, int studentId, PatientFiles patientFile, List<string>? preImageUrls, List<string>? postImageUrls, bool deletePreImages, bool deletePostImages)
+        public async Task<bool> Update(long fileId, int studentId, PatientFiles patientFile, List<string>? newPreImageUrls, List<string>? newPostImageUrls, List<string>? deletedPreImageUrls, List<string>? deletedPostImageUrls)
         {
             var existing = await _db.PatientFiles
                 .Include(f => f.PatientImages)
@@ -89,15 +89,29 @@ namespace Oralink.Services
             existing.TreatmentProcedures = patientFile.TreatmentProcedures;
 
             // ===== Handle Pre Images =====
-            var oldPreImages = existing.PatientImages.Where(i => i.ImageType == "Pre").ToList();
 
-            if (preImageUrls != null && preImageUrls.Count > 0)
+            // 1. Delete specific Pre images
+            if (deletedPreImageUrls != null && deletedPreImageUrls.Count > 0)
             {
-                // Delete old Pre images from DB
-                _db.PatientImages.RemoveRange(oldPreImages);
+                var toDelete = existing.PatientImages
+                    .Where(i => i.ImageType == "Pre" && deletedPreImageUrls.Contains(i.ImageUrl))
+                    .ToList();
 
-                // Save new Pre images
-                foreach (var url in preImageUrls)
+                _db.PatientImages.RemoveRange(toDelete);
+            }
+
+            // 2. Add new Pre images
+            if (newPreImageUrls != null && newPreImageUrls.Count > 0)
+            {
+                // Check total count after add won't exceed 5
+                var currentPreCount = existing.PatientImages.Count(i => i.ImageType == "Pre");
+                var deletedPreCount = deletedPreImageUrls?.Count ?? 0;
+                var totalAfterUpdate = currentPreCount - deletedPreCount + newPreImageUrls.Count;
+
+                if (totalAfterUpdate > 5)
+                    return false; // controller will handle this
+
+                foreach (var url in newPreImageUrls)
                 {
                     _db.PatientImages.Add(new PatientImages
                     {
@@ -107,22 +121,31 @@ namespace Oralink.Services
                     });
                 }
             }
-            else if (deletePreImages)
-            {
-                // Student cleared Pre images → delete from DB
-                _db.PatientImages.RemoveRange(oldPreImages);
-            }
 
             // ===== Handle Post Images =====
-            var oldPostImages = existing.PatientImages.Where(i => i.ImageType == "Post").ToList();
 
-            if (postImageUrls != null && postImageUrls.Count > 0)
+            // 1. Delete specific Post images
+            if (deletedPostImageUrls != null && deletedPostImageUrls.Count > 0)
             {
-                // Delete old Post images from DB
-                _db.PatientImages.RemoveRange(oldPostImages);
+                var toDelete = existing.PatientImages
+                    .Where(i => i.ImageType == "Post" && deletedPostImageUrls.Contains(i.ImageUrl))
+                    .ToList();
 
-                // Save new Post images
-                foreach (var url in postImageUrls)
+                _db.PatientImages.RemoveRange(toDelete);
+            }
+
+            // 2. Add new Post images
+            if (newPostImageUrls != null && newPostImageUrls.Count > 0)
+            {
+                // Check total count after add won't exceed 5
+                var currentPostCount = existing.PatientImages.Count(i => i.ImageType == "Post");
+                var deletedPostCount = deletedPostImageUrls?.Count ?? 0;
+                var totalAfterUpdate = currentPostCount - deletedPostCount + newPostImageUrls.Count;
+
+                if (totalAfterUpdate > 5)
+                    return false; // controller will handle this
+
+                foreach (var url in newPostImageUrls)
                 {
                     _db.PatientImages.Add(new PatientImages
                     {
@@ -131,11 +154,6 @@ namespace Oralink.Services
                         ImageType = "Post"
                     });
                 }
-            }
-            else if (deletePostImages)
-            {
-                // Student cleared Post images → delete from DB
-                _db.PatientImages.RemoveRange(oldPostImages);
             }
 
             await _db.SaveChangesAsync();
