@@ -355,27 +355,41 @@ namespace Oralink.Controllers
         }
 
         // ========================= SUBMIT =========================
+        // ========================= SUBMIT =========================
         [HttpPut("{fileId:long}/Submit")]
         public async Task<IActionResult> Submit(long fileId)
         {
             if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var studentId))
                 return Unauthorized(new { Message = "Invalid token" });
 
+            // ===== Check if file exists =====
+            var file = await _service.GetById(fileId, studentId);
+            if (file == null)
+                return NotFound(new { Message = "File not found" });
+
+            if (file.IsSubmitted)
+                return BadRequest(new { Message = "File is already submitted" });
+
+            // ===== Check Post images =====
+            var hasPostImage = file.PatientImages.Any(i => i.ImageType == "Post");
+            if (!hasPostImage)
+                return BadRequest(new { Message = "At least one Post image is required before submitting." });
+
             var submitted = await _service.Submit(fileId, studentId);
 
             if (!submitted)
-                return BadRequest(new { Message = "File not found or already submitted" });
+                return BadRequest(new { Message = "Failed to submit file." });
 
             // Get the file again to return the date
-            var file = await _service.GetById(fileId, studentId);
+            var updatedFile = await _service.GetById(fileId, studentId);
 
             return Ok(new
             {
                 Message = "Patient file submitted successfully",
-                FileId = file.FileId,
-                StudentId = file.StudentId,
-                PatientName = file.PatientName,
-                SubmittedDate = file.SubmittedDate.Value.ToString("yyyy-MM-dd HH:mm:ss")
+                FileId = updatedFile.FileId,
+                StudentId = updatedFile.StudentId,
+                PatientName = updatedFile.PatientName,
+                SubmittedDate = updatedFile.SubmittedDate.Value.ToString("yyyy-MM-dd HH:mm:ss")
             });
         }
 
