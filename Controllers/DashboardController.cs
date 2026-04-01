@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Oralink.DTOs;
 using Oralink.DTOs.Dashboard;
 using Oralink.Services;
+using System.Security.Claims;
 
 [ApiController]
 [Route("api")]
@@ -177,7 +178,8 @@ public class DashboardController : ControllerBase
             file.FeedBack,
             file.IsSubmitted,
             SubmittedDate = file.SubmittedDate != null ? file.SubmittedDate.Value.ToString("yyyy-MM-dd HH:mm:ss") : null,
-            Student = new { file.Student.Name }
+            Student = new { file.Student.Name },
+            GradedBy = file.GradedBy
         });
     }
 
@@ -202,6 +204,8 @@ public class DashboardController : ControllerBase
         // Doctor يمكنه إضافة الدرجة فقط إذا كانت null
         file.DoctorGrade = dto.Grade;
         file.FeedBack = dto.Feedback;
+        var userName = User.FindFirst(ClaimTypes.Name)!.Value;
+        file.GradedBy = userName;
 
         await _dbContext.SaveChangesAsync();
 

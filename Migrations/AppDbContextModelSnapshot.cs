@@ -79,6 +79,9 @@ namespace Oralink.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("GradedBy")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsSubmitted")
                         .HasColumnType("bit");
 

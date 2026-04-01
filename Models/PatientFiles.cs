@@ -72,6 +72,6 @@ namespace Oralink.Models
         // Navigation property
         public User Student { get; set; }
 
-
+        public string? GradedBy { get; set; }
     }
 }
