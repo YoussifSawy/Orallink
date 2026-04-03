@@ -350,7 +350,9 @@ namespace Oralink.Controllers
                 file.DoctorGrade,
                 file.FeedBack,
                 file.IsSubmitted,
-                SubmittedDate = file.SubmittedDate != null ? file.SubmittedDate.Value.ToString("yyyy-MM-dd HH:mm:ss") : null
+                SubmittedDate = file.SubmittedDate != null ? file.SubmittedDate.Value.ToString("yyyy-MM-dd HH:mm:ss") : null,
+                GradedBy = file.GradedBy  
+
             });
         }
 
