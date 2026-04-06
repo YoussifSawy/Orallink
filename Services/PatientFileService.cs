@@ -216,5 +216,9 @@ namespace Oralink.Services
                 .FirstOrDefaultAsync(f => f.FileId == fileId && f.StudentId == studentId && f.IsSubmitted);
         }
 
+        public async Task<DeadlineSettings?> GetDeadlineSettings()
+        {
+            return await _db.DeadlineSettings.FirstOrDefaultAsync();
+        }
     }
 }

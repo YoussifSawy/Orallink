@@ -7,8 +7,8 @@
         public string StudentName { get; set; }
         public string PatientName { get; set; }
         // public DateOnly SubmittedDate { get; set; }   // ✅ DateOnly
-        public string SubmittedDate { get; set; }
-        public string CreationDate { get; set; }   // 👈 نخليه string عشان نتحكم في الفورمات
+        public DateTime CreationDate { get; set; }
+        public DateTime? SubmittedDate { get; set; }// 👈 نخليه string عشان نتحكم في الفورمات
 
         public double? Grade { get; set; }
     }

@@ -39,96 +39,6 @@ namespace Oralink.Services
                 AverageGrade = Math.Round(avg, 2)
             };
         }
-        //public async Task<DashboardOverviewDto> GetOverview()
-        // {
-        //    var totalStudents = await _context.Users
-        //       .CountAsync(u => u.Role == "Student");
-
-        ////   var totalFiles = await _context.PatientFiles
-        //      .CountAsync(f => f.IsSubmitted);
-
-        //  var filesGraded = await _context.PatientFiles
-        ///     .CountAsync(f => f.IsSubmitted && f.DoctorGrade != null);
-
-        // var averageGrade = await _context.PatientFiles
-        //   .Where(f => f.IsSubmitted && f.DoctorGrade != null)
-        //  .Select(f => f.DoctorGrade.Value)
-        //  .DefaultIfEmpty(0)
-        //  .AverageAsync();
-
-        // return new DashboardOverviewDto
-        //    {
-        //       TotalStudents = totalStudents,
-        //        TotalFiles = totalFiles,
-        ////        FilesGraded = filesGraded,
-        ////          AverageGrade = Math.Round(averageGrade, 2)
-        ////       };
-        //   }
-
-        /* public async Task<DashboardOverviewDto> GetOverview()
-         {
-             var totalStudents = await _context.Users
-                 .CountAsync(u => u.Role == "Student");
-
-             var totalFiles = await _context.PatientFiles
-                 .CountAsync(f => f.IsSubmitted);
-
-             var filesGraded = await _context.PatientFiles
-                 .CountAsync(f => f.IsSubmitted && f.DoctorGrade != null);
-
-             var averageGrade = await _context.PatientFiles
-                 .Where(f => f.IsSubmitted && f.DoctorGrade != null)
-                 .Select(f => f.DoctorGrade.Value)
-                 .DefaultIfEmpty(0)
-                 .AverageAsync();
-
-             return new DashboardOverviewDto
-             {
-                 TotalStudents = totalStudents,
-                 TotalFiles = totalFiles,
-                 FilesGraded = filesGraded,
-                 AverageGrade = Math.Round(averageGrade, 2)
-             };
-         }
-        */
-        //
-
-
-        /*public async Task<StatisticsDto> GetStatistics()
-        {
-            var totalStudents = await _context.Users
-                .CountAsync(u => u.Role == "Student");
-
-            var totalSupervisors = await _context.Users
-                .CountAsync(u => u.Role == "Doctor");
-
-            var totalFiles = await _context.PatientFiles
-                .CountAsync(f => f.IsSubmitted);
-
-            var gradedFiles = await _context.PatientFiles
-                .CountAsync(f => f.DoctorGrade != null && f.IsSubmitted);
-
-            var ungradedFiles = await _context.PatientFiles
-                .CountAsync(f => f.DoctorGrade == null && f.IsSubmitted);
-
-            var averageGrade = await _context.PatientFiles
-                .Where(f => f.DoctorGrade != null && f.IsSubmitted)
-                .Select(f => f.DoctorGrade.Value)
-                .DefaultIfEmpty(0)
-                .AverageAsync();
-
-            return new StatisticsDto
-            {
-                TotalStudents = totalStudents,
-                TotalSupervisors = totalSupervisors,
-                TotalFiles = totalFiles,
-                GradedFiles = gradedFiles,
-                UngradedFiles = ungradedFiles,
-                AverageGrade = averageGrade
-            };
-        }*/
-
-
         public async Task<StatisticsDto> GetStatistics()
         {
             var totalStudents = await _context.Users
@@ -211,20 +121,6 @@ namespace Oralink.Services
                 AverageGrade = Math.Round(avg, 2)
             };
         }
-
-        /* public async Task<List<StudentFileDto>> GetStudentFiles(int id)
-         {
-             return await _context.PatientFiles
-                 .Where(f => f.StudentId == id)
-                 .Select(f => new StudentFileDto
-                 {
-                     FileId = (int)f.FileId,
-                     PatientName = f.PatientName,
-                     CreationDate = f.CreationDate.Date,
-                     Grade = f.DoctorGrade
-                 })
-                 .ToListAsync()
-         }*/
         public async Task<List<StudentFileDto>> GetStudentFiles(int id)
         {
             var files = await _context.PatientFiles
@@ -236,7 +132,7 @@ namespace Oralink.Services
                 FileId = (int)f.FileId,
                 PatientName = f.PatientName,
 
-                CreationDate = f.CreationDate.ToString("yyyy-MM-dd"),
+                CreationDate = f.CreationDate,
 
                 //Graded = !string.IsNullOrEmpty(f.DoctorGrade),   // 👈 بدل HasValue
                 Graded = f.DoctorGrade.HasValue,
@@ -255,7 +151,7 @@ namespace Oralink.Services
                     FileId = (int)f.FileId,
                     StudentName = f.Student.Name,
                     PatientName = f.PatientName,
-                    SubmittedDate = f.CreationDate.ToString("yyyy-MM-dd"),
+                    SubmittedDate = f.CreationDate,
                     Grade = f.DoctorGrade
 
                 })

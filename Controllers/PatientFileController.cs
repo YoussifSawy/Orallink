@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Oralink.DTOs;
 using Oralink.Models;
 using Oralink.Services;
+using System.Runtime.InteropServices;
 using System.Security.Claims;
 namespace Oralink.Controllers
 {
@@ -112,7 +113,7 @@ namespace Oralink.Controllers
                 FileId = fileId,
                 StudentId = patientFile.StudentId,
                 PatientName = patientFile.PatientName,
-                CreationDate = patientFile.CreationDate.ToString("yyyy-MM-dd HH:mm:ss")
+                CreationDate = patientFile.CreationDate
             });
         }
 
@@ -345,12 +346,12 @@ namespace Oralink.Controllers
                 file.MedicalHistory,
                 file.DentalHistory,
                 file.TreatmentProcedures,
-                CreationDate = file.CreationDate.ToString("yyyy-MM-dd HH:mm:ss"),
+                CreationDate = file.CreationDate,
                 file.AiGrade,
                 file.DoctorGrade,
                 file.FeedBack,
                 file.IsSubmitted,
-                SubmittedDate = file.SubmittedDate != null ? file.SubmittedDate.Value.ToString("yyyy-MM-dd HH:mm:ss") : null,
+                SubmittedDate = file.SubmittedDate,  // nullable, handled by NullableDateTimeConverter
                 GradedBy = file.GradedBy  
 
             });
@@ -364,13 +365,37 @@ namespace Oralink.Controllers
             if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var studentId))
                 return Unauthorized(new { Message = "Invalid token" });
 
-            // ===== Check if file exists =====
             var file = await _service.GetById(fileId, studentId);
             if (file == null)
                 return NotFound(new { Message = "File not found" });
 
             if (file.IsSubmitted)
                 return BadRequest(new { Message = "File is already submitted" });
+
+            // ===== Deadline Check =====
+            var deadlineSettings = await _service.GetDeadlineSettings();
+
+            if (deadlineSettings != null && deadlineSettings.IsEnabled && deadlineSettings.DeadlineDate.HasValue)
+            {
+                var egyptTimeZone = OperatingSystem.IsWindows()
+                    ? TimeZoneInfo.FindSystemTimeZoneById("Egypt Standard Time")
+                    : TimeZoneInfo.FindSystemTimeZoneById("Africa/Cairo");
+
+                // ✅ DeadlineDate is now UTC — compare directly, no conversion needed
+                if (DateTime.UtcNow > deadlineSettings.DeadlineDate.Value)
+                {
+                    // Convert UTC → Egypt just for the error message
+                    var deadlineEgypt = TimeZoneInfo.ConvertTimeFromUtc(
+                        deadlineSettings.DeadlineDate.Value,
+                        egyptTimeZone
+                    );
+
+                    return BadRequest(new
+                    {
+                        Message = $"Submission deadline has passed. The deadline was {deadlineEgypt:yyyy-MM-dd HH:mm:ss} (Egypt Time)."
+                    });
+                }
+            }
 
             // ===== Check Post images =====
             var hasPostImage = file.PatientImages.Any(i => i.ImageType == "Post");
@@ -382,7 +407,6 @@ namespace Oralink.Controllers
             if (!submitted)
                 return BadRequest(new { Message = "Failed to submit file." });
 
-            // Get the file again to return the date
             var updatedFile = await _service.GetById(fileId, studentId);
 
             return Ok(new
@@ -391,7 +415,7 @@ namespace Oralink.Controllers
                 FileId = updatedFile.FileId,
                 StudentId = updatedFile.StudentId,
                 PatientName = updatedFile.PatientName,
-                SubmittedDate = updatedFile.SubmittedDate.Value.ToString("yyyy-MM-dd HH:mm:ss")
+                SubmittedDate = updatedFile.SubmittedDate
             });
         }
 

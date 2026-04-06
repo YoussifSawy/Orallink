@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Oralink.DTOs;
 using Oralink.DTOs.Dashboard;
+using Oralink.Models;
 using Oralink.Services;
 using System.Security.Claims;
 
@@ -109,8 +110,8 @@ public class DashboardController : ControllerBase
         {
             FileId = f.FileId,
             PatientName = f.PatientName,
-            CreationDate = f.CreationDate.ToString("yyyy-MM-dd HH:mm:ss"),
-            SubmittedDate = f.SubmittedDate?.ToString("yyyy-MM-dd HH:mm:ss"),
+            CreationDate = f.CreationDate,
+            SubmittedDate = f.SubmittedDate,
             Graded = f.DoctorGrade.HasValue,
             Grade = f.DoctorGrade
         });
@@ -172,12 +173,12 @@ public class DashboardController : ControllerBase
             file.MedicalHistory,
             file.DentalHistory,
             file.TreatmentProcedures,
-            CreationDate = file.CreationDate.ToString("yyyy-MM-dd HH:mm:ss"),
+            CreationDate = file.CreationDate,
             file.AiGrade,
             file.DoctorGrade,
             file.FeedBack,
             file.IsSubmitted,
-            SubmittedDate = file.SubmittedDate != null ? file.SubmittedDate.Value.ToString("yyyy-MM-dd HH:mm:ss") : null,
+            SubmittedDate = file.SubmittedDate,
             Student = new { file.Student.Name },
             GradedBy = file.GradedBy
         });
@@ -237,8 +238,8 @@ public class DashboardController : ControllerBase
             FileId = (int)f.FileId,
             StudentName = f.Student.Name,
             PatientName = f.PatientName,
-            CreationDate = f.CreationDate.ToString("yyyy-MM-dd HH:mm:ss"),
-            SubmittedDate = f.SubmittedDate?.ToString("yyyy-MM-dd HH:mm:ss"),
+            CreationDate = f.CreationDate,
+            SubmittedDate = f.SubmittedDate,
             Grade = f.DoctorGrade,
             Feedback = f.FeedBack
 
@@ -430,8 +431,8 @@ public class DashboardController : ControllerBase
             StudentId = f.StudentId,
             StudentName = f.Student.Name,
             PatientName = f.PatientName,
-            CreationDate = f.CreationDate.ToString("yyyy-MM-dd HH:mm:ss"),
-            SubmittedDate = f.SubmittedDate?.ToString("yyyy-MM-dd HH:mm:ss"),
+            CreationDate = f.CreationDate,
+            SubmittedDate = f.SubmittedDate,
             Grade = f.DoctorGrade
         });
 
@@ -452,8 +453,8 @@ public class DashboardController : ControllerBase
             StudentId = f.StudentId,
             StudentName = f.Student.Name,
             PatientName = f.PatientName,
-            CreationDate = f.CreationDate.ToString("yyyy-MM-dd HH:mm:ss"),
-            SubmittedDate = f.SubmittedDate?.ToString("yyyy-MM-dd HH:mm:ss"),
+            CreationDate = f.CreationDate,
+            SubmittedDate = f.SubmittedDate,
             Grade = f.DoctorGrade
         });
 
@@ -475,6 +476,76 @@ public class DashboardController : ControllerBase
 
         return Ok(new { Message = "File deleted successfully" });
     }
+
+    // ===============================
+    // Deadline Settings
+    // ===============================
+
+    [HttpGet("deadline")]
+    public async Task<IActionResult> GetDeadline()
+    {
+        var settings = await _dbContext.DeadlineSettings.FirstOrDefaultAsync();
+
+        return Ok(new
+        {
+            IsEnabled = settings?.IsEnabled ?? false,
+            DeadlineDate = settings?.DeadlineDate  // returns DateTime? → converter formats it
+        });
+    }
+
+    [HttpPut("set-deadline")]
+    [Authorize(Roles = "Head of Department")]
+    public async Task<IActionResult> SetDeadline([FromBody] DeadlineDto dto)
+    {
+        if (dto.IsEnabled && string.IsNullOrEmpty(dto.DeadlineDate))
+            return BadRequest(new { Message = "DeadlineDate is required when enabling the deadline." });
+
+        // ✅ Move egyptTimeZone here — outside the if block
+        var egyptTimeZone = TimeZoneInfo.FindSystemTimeZoneById(
+            OperatingSystem.IsWindows() ? "Egypt Standard Time" : "Africa/Cairo"
+        );
+
+        DateTime? parsedDateUtc = null;
+
+        if (!string.IsNullOrEmpty(dto.DeadlineDate))
+        {
+            if (!DateTime.TryParseExact(dto.DeadlineDate, "yyyy-MM-dd HH:mm:ss",
+                System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out var tempDate))
+            {
+                return BadRequest(new { Message = "Invalid date format. Use yyyy-MM-dd HH:mm:ss" });
+            }
+
+            // Convert Egypt → UTC for validation
+            var tempDateUtc = TimeZoneInfo.ConvertTimeToUtc(tempDate, egyptTimeZone);
+
+            if (tempDateUtc <= DateTime.UtcNow)
+                return BadRequest(new { Message = "DeadlineDate must be a future date." });
+
+            parsedDateUtc = tempDateUtc; // ✅ store as UTC
+        }
+
+        var settings = await _dbContext.DeadlineSettings.FirstOrDefaultAsync();
+        if (settings == null)
+        {
+            settings = new DeadlineSettings();
+            _dbContext.DeadlineSettings.Add(settings);
+        }
+
+        settings.IsEnabled = dto.IsEnabled;
+        settings.DeadlineDate = dto.IsEnabled ? parsedDateUtc : null; // ✅ UTC in DB
+
+        await _dbContext.SaveChangesAsync();
+
+        return Ok(new
+        {
+            Message = dto.IsEnabled ? "Deadline set successfully." : "Deadline removed. Students can submit anytime.",
+            IsEnabled = settings.IsEnabled,
+            DeadlineDate = settings.DeadlineDate // converter converts UTC → Egypt automatically
+        });
+    }
+
+
 }
 
 

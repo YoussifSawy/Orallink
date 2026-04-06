@@ -101,7 +101,7 @@ namespace Oralink.Controllers
             {
                 FileId = f.FileId,
                 PatientName = f.PatientName,
-                CreationDate = f.CreationDate.ToString("yyyy-MM-dd HH:mm:ss") // formatted
+                CreationDate = f.CreationDate
             });
 
             return Ok(result);
@@ -158,12 +158,12 @@ namespace Oralink.Controllers
                 file.MedicalHistory,
                 file.DentalHistory,
                 file.TreatmentProcedures,
-                CreationDate = file.CreationDate.ToString("yyyy-MM-dd HH:mm:ss"),
+                CreationDate = file.CreationDate,
                 file.AiGrade,
                 file.DoctorGrade,
                 file.FeedBack,
                 file.IsSubmitted,
-                SubmittedDate = file.SubmittedDate != null ? file.SubmittedDate.Value.ToString("yyyy-MM-dd HH:mm:ss"): null,
+                SubmittedDate = file.SubmittedDate,
 
                 student = new
                 {

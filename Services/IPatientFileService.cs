@@ -9,4 +9,6 @@ public interface IPatientFileService
     Task<bool> Submit(long fileId, int studentId);
     Task<IEnumerable<PatientFiles>> GetSubmittedByStudentId(int studentId);
     Task<PatientFiles?> GetSubmittedById(long fileId, int studentId);
+
+    Task<DeadlineSettings?> GetDeadlineSettings();
 }

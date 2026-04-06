@@ -10,7 +10,7 @@ namespace Oralink.Services
         public DbSet<User> Users { get; set; }
         public DbSet<PatientFiles> PatientFiles { get; set; }
         public DbSet<PatientImages> PatientImages { get; set; } // Add this
-
+        public DbSet<DeadlineSettings> DeadlineSettings { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
 {
     modelBuilder.Entity<User>().HasKey(u => u.Id);
@@ -36,6 +36,13 @@ namespace Oralink.Services
         .WithMany(f => f.PatientImages)
         .HasForeignKey(i => i.FileId)
         .OnDelete(DeleteBehavior.Cascade);
-}
+
+            modelBuilder.Entity<DeadlineSettings>().HasData(new DeadlineSettings
+            {
+                Id = 1,
+                IsEnabled = false,
+                DeadlineDate = null
+            });
+        }
     }
 }

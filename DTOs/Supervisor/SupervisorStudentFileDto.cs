@@ -4,6 +4,6 @@
     {
         public long FileId { get; set; }
         public string PatientName { get; set; }
-        public string CreationDate { get; set; }
+        public DateTime CreationDate { get; set; } // ✅ changed from string
     }
 }

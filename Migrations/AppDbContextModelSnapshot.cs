@@ -22,6 +22,32 @@ namespace Oralink.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Oralink.Models.DeadlineSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("DeadlineDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DeadlineSettings");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            IsEnabled = false
+                        });
+                });
+
             modelBuilder.Entity("Oralink.Models.PatientFiles", b =>
                 {
                     b.Property<long>("FileId")

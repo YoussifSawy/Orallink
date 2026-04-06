@@ -6,18 +6,20 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Oralink.DTOs.Dashboard;
 using Oralink.Services;
-using System.ComponentModel;
 using System.Text;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 //////////////////////////////////////////////////////////////
-// Services
+// Services — register each only ONCE
 //////////////////////////////////////////////////////////////
 
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<IPatientFileService, PatientFileService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.AddScoped<DashboardService>();
 
 //////////////////////////////////////////////////////////////
 // JWT Authentication
@@ -32,14 +34,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateAudience = true,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
-
             ValidIssuer = builder.Configuration["JwtSettings:Issuer"],
             ValidAudience = builder.Configuration["JwtSettings:Audience"],
-
             IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(
-                    builder.Configuration["JwtSettings:Key"]!
-                ))
+                Encoding.UTF8.GetBytes(builder.Configuration["JwtSettings:Key"]!))
         };
     });
 
@@ -48,7 +46,6 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 //////////////////////////////////////////////////////////////
 
 builder.Services.AddEndpointsApiExplorer();
-
 builder.Services.AddSwaggerGen(c =>
 {
     c.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
@@ -78,26 +75,30 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 //////////////////////////////////////////////////////////////
-// Controllers + JSON + DateOnly
+// Controllers + JSON — ONE call only
 //////////////////////////////////////////////////////////////
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
-        options.JsonSerializerOptions.Converters.Add(
-            new System.Text.Json.Serialization.JsonStringEnumConverter());
+        // ? Handle circular references
+        options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
 
-        options.JsonSerializerOptions.Converters.Add(
-            new DateOnlyJsonConverter());
+        // ? Enums as strings
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
 
+        // ? DateOnly support
+        options.JsonSerializerOptions.Converters.Add(new DateOnlyJsonConverter());
+
+        // ? DateTime ? Egypt time (UTC stored, Egypt displayed)
         options.JsonSerializerOptions.Converters.Add(new Oralink.Services.DateTimeConverter());
 
+        // ? DateTime? ? Egypt time
+        options.JsonSerializerOptions.Converters.Add(new Oralink.Services.NullableDateTimeConverter());
     })
     .AddMvcOptions(options =>
     {
-        options.ModelBinderProviders.Insert(
-            0,
-            new DateOnlyModelBinderProvider());
+        options.ModelBinderProviders.Insert(0, new DateOnlyModelBinderProvider());
     });
 
 //////////////////////////////////////////////////////////////
@@ -107,7 +108,7 @@ builder.Services.AddControllers()
 SqlMapper.AddTypeHandler(new DateOnlyTypeHandler());
 
 //////////////////////////////////////////////////////////////
-// CORS (IMPORTANT)
+// CORS
 //////////////////////////////////////////////////////////////
 
 builder.Services.AddCors(options =>
@@ -142,53 +143,29 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 //////////////////////////////////////////////////////////////
 // Build app
 //////////////////////////////////////////////////////////////
-builder.Services.AddScoped<IUserService, UserService>();
-/****///*******/////*****/***9
-builder.Services.AddScoped<IDashboardService, DashboardService>();
-
-//*******/////
-builder.Services.AddControllers()
-    .AddJsonOptions(options =>
-        options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles);
-//***
-builder.Services.AddScoped<DashboardService>();
-builder.Services.AddScoped<IUserService, UserService>();
-
 
 var app = builder.Build();
 
-//////////////////////////////////////////////////////////////
-// Middleware order (VERY IMPORTANT)
-//////////////////////////////////////////////////////////////
-
 app.UseSwagger();
 app.UseSwaggerUI();
-
 app.UseHttpsRedirection();
-
 app.UseStaticFiles();
-
 app.UseRouting();
+
 app.UseExceptionHandler(errorApp =>
 {
     errorApp.Run(async context =>
     {
         context.Response.StatusCode = 500;
         context.Response.ContentType = "text/plain";
-
         var error = context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>();
-
         if (error != null)
             await context.Response.WriteAsync(error.Error.ToString());
     });
 });
 
-app.UseCors("AllowAll"); // MUST be here
-
+app.UseCors("AllowAll");
 app.UseAuthentication();
-
 app.UseAuthorization();
-
 app.MapControllers();
-
 app.Run();
