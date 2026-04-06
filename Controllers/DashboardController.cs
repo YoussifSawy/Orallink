@@ -14,17 +14,17 @@ public class DashboardController : ControllerBase
     private readonly AppDbContext _dbContext;
     private readonly IUserService _userService;
     private readonly IDashboardService _dashboardService;
-    private readonly IPatientFileService _patientFileService; // add this
+    private readonly IPatientFileService _patientFileService; 
     public DashboardController(
      AppDbContext dbContext,
      IUserService userService,
      IDashboardService dashboardService,
-     IPatientFileService patientFileService) // add this parameter
+     IPatientFileService patientFileService) 
     {
         _dbContext = dbContext;
         _userService = userService;
         _dashboardService = dashboardService;
-        _patientFileService = patientFileService; // assign it
+        _patientFileService = patientFileService; 
     }
 
     // ===============================
@@ -127,7 +127,7 @@ public class DashboardController : ControllerBase
     {
         var file = await _dbContext.PatientFiles
       .Include(f => f.Student)
-      .Include(f => f.PatientImages) // Add this
+      .Include(f => f.PatientImages) 
       .FirstOrDefaultAsync(f => f.FileId == id && f.IsSubmitted);
 
         if (file == null)
@@ -192,16 +192,16 @@ public class DashboardController : ControllerBase
         if (file == null)
             return NotFound(new { Message = "File not found" });
 
-        // معرفة دور المستخدم
+      
         var userRole = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
 
-        // لو Doctor والدرجة موجودة بالفعل
+     
         if (userRole == "Doctor" && file.DoctorGrade != null)
         {
             return Forbid("Doctor cannot modify an existing grade. Only HOD can update it.");
         }
 
-        // Doctor يمكنه إضافة الدرجة فقط إذا كانت null
+        
         file.DoctorGrade = dto.Grade;
         file.FeedBack = dto.Feedback;
         var userName = User.FindFirst(ClaimTypes.Name)!.Value;
@@ -305,7 +305,7 @@ public class DashboardController : ControllerBase
              AverageGrade = gradedFiles.Any()? gradedFiles.Average(f => f.DoctorGrade.Value): (double?)null
          };
      })
-     .Where(s => s.AverageGrade.HasValue) // ✅ ignore ungraded students
+     .Where(s => s.AverageGrade.HasValue) 
      .OrderByDescending(s => s.AverageGrade)
      .Take(5)
      .ToList();
@@ -339,7 +339,7 @@ public class DashboardController : ControllerBase
             AverageGrade = gradedFiles.Any() ? gradedFiles.Average(f => f.DoctorGrade.Value): (double?)null
         };
     })
-    .Where(s => s.AverageGrade.HasValue) // ✅ ignore
+    .Where(s => s.AverageGrade.HasValue) 
     .OrderBy(s => s.AverageGrade)
     .Take(5)
     .ToList();
@@ -458,6 +458,22 @@ public class DashboardController : ControllerBase
         });
 
         return Ok(result);
+    }
+
+    [HttpDelete("file/{id}")]
+    [Authorize(Roles = "Head of Department")]
+    public async Task<IActionResult> DeleteFile(long id)
+    {
+        var file = await _dbContext.PatientFiles
+            .FirstOrDefaultAsync(f => f.FileId == id);
+
+        if (file == null)
+            return NotFound(new { Message = "File not found" });
+
+        _dbContext.PatientFiles.Remove(file);
+        await _dbContext.SaveChangesAsync();
+
+        return Ok(new { Message = "File deleted successfully" });
     }
 }
 
