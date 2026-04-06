@@ -252,6 +252,20 @@ namespace Oralink.Controllers
             });
         }
         //change
+        [HttpDelete("delete-all-students")]
+        public async Task<IActionResult> DeleteAllStudents()
+        {
+            var students = await _userService.GetAllUsers();
+            var studentList = students.Where(u => u.Role == "Student").ToList();
+
+            if (!studentList.Any())
+                return NotFound(new { Message = "No students found" });
+
+            foreach (var student in studentList)
+                await _userService.DeleteUser(student.Id);
+
+            return Ok(new { Message = $"{studentList.Count} students deleted successfully" });
+        }
 
     }
 }
