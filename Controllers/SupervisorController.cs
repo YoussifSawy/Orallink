@@ -16,12 +16,17 @@ namespace Oralink.Controllers
     {
         private readonly AppDbContext _dbContext;
 
-        public SupervisorController(AppDbContext dbContext)
+
+        private readonly INotificationService _notificationService;
+
+        public SupervisorController(
+    AppDbContext dbContext,
+    INotificationService notificationService)
         {
             _dbContext = dbContext;
+            _notificationService = notificationService;
         }
 
-     
 
         [HttpGet("students")]
         [Authorize(Roles = "Supervisor")]
@@ -259,12 +264,13 @@ namespace Oralink.Controllers
 
             return Ok(result);
         }
-        //
+       
+
         [HttpPatch("files/{fileId}/treatment-procedures")]
         [Authorize(Roles = "Supervisor")]
         public async Task<IActionResult> UpdateTreatmentProcedures(
-            long fileId,
-            UpdateTreatmentProceduresDto dto)
+    long fileId,
+    UpdateTreatmentProceduresDto dto)
         {
             if (dto == null || string.IsNullOrWhiteSpace(dto.TreatmentProcedures))
                 return BadRequest(new { Message = "TreatmentProcedures cannot be null or empty" });
@@ -275,15 +281,55 @@ namespace Oralink.Controllers
             if (file == null)
                 return NotFound(new { Message = "File not found" });
 
-            // تعديل العمود فقط
-            file.TreatmentProcedures = dto.TreatmentProcedures;
+            // نجيب الـ Steps القديمة قبل التعديل
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 
+            var oldSteps = string.IsNullOrEmpty(file.TreatmentProcedures)
+                ? new List<ProcedureStep>()
+                : JsonSerializer.Deserialize<List<ProcedureStep>>(
+                    file.TreatmentProcedures, options) ?? new();
+
+            var newSteps = JsonSerializer.Deserialize<List<ProcedureStep>>(
+                dto.TreatmentProcedures, options) ?? new();
+
+            // نحدث الـ TreatmentProcedures
+            file.TreatmentProcedures = dto.TreatmentProcedures;
             await _dbContext.SaveChangesAsync();
 
-            return Ok(new
+            // ✅ نشوف هل في Step اتغير Status بتاعها
+            var supervisorName = User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value;
+
+            for (int i = 0; i < newSteps.Count && i < oldSteps.Count; i++)
             {
-                Message = "Treatment procedures updated successfully"
-            });
+                var oldStatus = oldSteps[i].Status;
+                var newStatus = newSteps[i].Status;
+
+                // لو الـ Status اتغير من pending لـ approved أو rejected
+                if (oldStatus == newStatus) continue;
+
+                if (newStatus == "approved")
+                {
+                    await _notificationService.SendAsync(
+                        studentId: file.StudentId,
+                        title: "Step Approved",
+                        description: $"Dr. {supervisorName} approved your procedure: {newSteps[i].Title}",
+                        type: "StepApproved",
+                        relatedFileId: file.FileId
+                    );
+                }
+                else if (newStatus == "rejected")
+                {
+                    await _notificationService.SendAsync(
+                        studentId: file.StudentId,
+                        title: "Step Rejected",
+                        description: $"Dr. {supervisorName} rejected your procedure: {newSteps[i].Title}",
+                        type: "StepRejected",
+                        relatedFileId: file.FileId
+                    );
+                }
+            }
+
+            return Ok(new { Message = "Treatment procedures updated successfully" });
         }
 
 

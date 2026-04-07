@@ -11,7 +11,11 @@ namespace Oralink.Services
         public DbSet<PatientFiles> PatientFiles { get; set; }
         public DbSet<PatientImages> PatientImages { get; set; } // Add this
         public DbSet<DeadlineSettings> DeadlineSettings { get; set; }
+
+        public DbSet<Notification> Notifications { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
+
+
 {
     modelBuilder.Entity<User>().HasKey(u => u.Id);
     modelBuilder.Entity<PatientFiles>().HasKey(p => p.FileId);

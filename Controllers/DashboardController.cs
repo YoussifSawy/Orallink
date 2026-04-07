@@ -16,20 +16,24 @@ public class DashboardController : ControllerBase
     private readonly IUserService _userService;
     private readonly IDashboardService _dashboardService;
     private readonly IPatientFileService _patientFileService;
-    private readonly IWebHostEnvironment _env; // ✅ add this
+    private readonly IWebHostEnvironment _env; 
+    private readonly INotificationService _notificationService;
+
 
     public DashboardController(
      AppDbContext dbContext,
      IUserService userService,
      IDashboardService dashboardService,
      IPatientFileService patientFileService,
-         IWebHostEnvironment env) 
+     INotificationService notificationService,
+     IWebHostEnvironment env) 
     {
         _dbContext = dbContext;
         _userService = userService;
         _dashboardService = dashboardService;
         _patientFileService = patientFileService;
-        _env = env; // ✅ add this
+        _notificationService = notificationService;
+        _env = env; 
 
     }
 
@@ -109,7 +113,7 @@ public class DashboardController : ControllerBase
     [HttpGet("students/{id}/files")]
     public async Task<IActionResult> GetStudentFiles(int id)
     {
-        var files = await _patientFileService.GetSubmittedByStudentId(id); // use service
+        var files = await _patientFileService.GetSubmittedByStudentId(id); 
 
         var result = files.Select(f => new StudentFileDto
         {
@@ -189,6 +193,8 @@ public class DashboardController : ControllerBase
         });
     }
 
+   
+
     [HttpPatch("file/{id}/grade")]
     public async Task<IActionResult> UpdateGrade(long id, [FromBody] UpdateGradeDto dto)
     {
@@ -198,22 +204,29 @@ public class DashboardController : ControllerBase
         if (file == null)
             return NotFound(new { Message = "File not found" });
 
-      
-        var userRole = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+        var userRole = User.FindFirst(ClaimTypes.Role)?.Value;
 
-     
         if (userRole == "Doctor" && file.DoctorGrade != null)
-        {
-            return Forbid("Doctor cannot modify an existing grade. Only HOD can update it.");
-        }
+            return Forbid();
 
-        
         file.DoctorGrade = dto.Grade;
         file.FeedBack = dto.Feedback;
         var userName = User.FindFirst(ClaimTypes.Name)!.Value;
         file.GradedBy = userName;
 
         await _dbContext.SaveChangesAsync();
+
+        
+        var title = "Your file has been corrected";
+        var description = $"Dr. {userName} graded your file. Grade: {dto.Grade}";
+
+        await _notificationService.SendAsync(
+            studentId: file.StudentId,
+            title: title,
+            description: description,
+            type: "FileGraded",
+            relatedFileId: file.FileId
+        );
 
         return Ok(new
         {
@@ -223,7 +236,6 @@ public class DashboardController : ControllerBase
             Feedback = file.FeedBack
         });
     }
-
 
     // ===============================
     // Get all submitted files
@@ -568,6 +580,22 @@ public class DashboardController : ControllerBase
         settings.DeadlineDate = dto.IsEnabled ? parsedDateUtc : null; // ✅ UTC in DB
 
         await _dbContext.SaveChangesAsync();
+
+        if (dto.IsEnabled && parsedDateUtc.HasValue)
+        {
+            // Convert UTC → Egypt for the message
+          //  var egyptTimeZone = TimeZoneInfo.FindSystemTimeZoneById(
+             //   OperatingSystem.IsWindows() ? "Egypt Standard Time" : "Africa/Cairo");
+
+            var deadlineEgypt = TimeZoneInfo.ConvertTimeFromUtc(
+                parsedDateUtc.Value, egyptTimeZone);
+
+            await _notificationService.SendToAllStudentsAsync(
+                title: "Submission Deadline Set",
+                description: $"The HOD has set a submission deadline: {deadlineEgypt:yyyy-MM-dd HH:mm:ss} (Egypt Time). Make sure to submit your files before this date.",
+                type: "Deadline"
+            );
+        }
 
         return Ok(new
         {

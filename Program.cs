@@ -143,6 +143,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 //////////////////////////////////////////////////////////////
 // Build app
 //////////////////////////////////////////////////////////////
+///
+// notifications
+builder.Services.AddScoped<INotificationService, NotificationService>();
 
 var app = builder.Build();
 
