@@ -1,10 +1,10 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Oralink.DTOs;
 using Oralink.DTOs.Admin;
 using Oralink.Services;
 using System.Security.Claims;
-
 namespace Oralink.Controllers
 {
     [ApiController]
@@ -13,10 +13,14 @@ namespace Oralink.Controllers
     public class AdminController : ControllerBase
     {
         private readonly IUserService _userService;
+        private readonly IWebHostEnvironment _env; // ✅ add this
+        private readonly AppDbContext _db; // ✅ add this
 
-        public AdminController(IUserService userService)
+        public AdminController(IUserService userService, IWebHostEnvironment env, AppDbContext db) // ✅ add this
         {
             _userService = userService;
+            _env = env;
+            _db = db; // ✅ add this
         }
 
         // ================= CREATE USER =================
@@ -120,15 +124,36 @@ namespace Oralink.Controllers
                 return NotFound(new { Message = "User not found" });
 
             if (user.Role == "Head of Department")
-                return BadRequest(new
-                {
-                    Message = "Head of Department account cannot be deleted"
-                });
+                return BadRequest(new { Message = "Head of Department account cannot be deleted" });
 
-            var adminId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+            var adminId = int.Parse(User?.FindFirstValue(ClaimTypes.NameIdentifier));
 
             if (id == adminId)
                 return BadRequest(new { Message = "You cannot delete your own account" });
+
+            // ===== If student, delete their files and images first =====
+            if (user.Role == "Student")
+            {
+                var files = await _db.PatientFiles
+                    .Include(f => f.PatientImages)
+                    .Where(f => f.StudentId == id)
+                    .ToListAsync();
+
+                // Delete images from server
+                foreach (var file in files)
+                {
+                    foreach (var image in file.PatientImages)
+                        DeleteImageFromServer(image.ImageUrl);
+
+                    if (!string.IsNullOrEmpty(file.XRay))
+                        DeleteImageFromServer(file.XRay);
+                }
+
+                // Delete files + images from DB
+                _db.PatientFiles.RemoveRange(files);
+                await _db.SaveChangesAsync();
+            }
+            // ===========================
 
             var result = await _userService.DeleteUser(id);
 
@@ -261,11 +286,51 @@ namespace Oralink.Controllers
             if (!studentList.Any())
                 return NotFound(new { Message = "No students found" });
 
+            var studentIds = studentList.Select(s => s.Id).ToList();
+
+            // ===== Get all files with images =====
+            var files = await _db.PatientFiles
+                .Include(f => f.PatientImages)
+                .Where(f => studentIds.Contains(f.StudentId))
+                .ToListAsync();
+
+            // ===== Delete images from server =====
+            foreach (var file in files)
+            {
+                foreach (var image in file.PatientImages)
+                    DeleteImageFromServer(image.ImageUrl);
+
+                if (!string.IsNullOrEmpty(file.XRay))
+                    DeleteImageFromServer(file.XRay);
+            }
+
+            // ===== Delete files + images from DB first =====
+            _db.PatientFiles.RemoveRange(files);
+            await _db.SaveChangesAsync();
+
+            // ===== Then delete students =====
             foreach (var student in studentList)
                 await _userService.DeleteUser(student.Id);
 
             return Ok(new { Message = $"{studentList.Count} students deleted successfully" });
         }
+        // ===== Delete image from server =====
+        private void DeleteImageFromServer(string? imageUrl)
+        {
+            if (string.IsNullOrEmpty(imageUrl)) return;
+
+            try
+            {
+                var fileName = Path.GetFileName(new Uri(imageUrl).LocalPath);
+                var webRoot = _env.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+                var fullPath = Path.Combine(webRoot, "Images", fileName);
+
+                if (System.IO.File.Exists(fullPath))
+                    System.IO.File.Delete(fullPath);
+            }
+            catch { }
+        }
 
     }
 }
+    

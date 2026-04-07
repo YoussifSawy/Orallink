@@ -15,17 +15,22 @@ public class DashboardController : ControllerBase
     private readonly AppDbContext _dbContext;
     private readonly IUserService _userService;
     private readonly IDashboardService _dashboardService;
-    private readonly IPatientFileService _patientFileService; 
+    private readonly IPatientFileService _patientFileService;
+    private readonly IWebHostEnvironment _env; // ✅ add this
+
     public DashboardController(
      AppDbContext dbContext,
      IUserService userService,
      IDashboardService dashboardService,
-     IPatientFileService patientFileService) 
+     IPatientFileService patientFileService,
+         IWebHostEnvironment env) 
     {
         _dbContext = dbContext;
         _userService = userService;
         _dashboardService = dashboardService;
-        _patientFileService = patientFileService; 
+        _patientFileService = patientFileService;
+        _env = env; // ✅ add this
+
     }
 
     // ===============================
@@ -466,15 +471,42 @@ public class DashboardController : ControllerBase
     public async Task<IActionResult> DeleteFile(long id)
     {
         var file = await _dbContext.PatientFiles
+            .Include(f => f.PatientImages) // ✅ include images
             .FirstOrDefaultAsync(f => f.FileId == id);
 
         if (file == null)
             return NotFound(new { Message = "File not found" });
 
+        // ✅ Delete images from server
+        foreach (var image in file.PatientImages)
+            DeleteImageFromServer(image.ImageUrl);
+
+        // ✅ Delete XRay from server
+        if (!string.IsNullOrEmpty(file.XRay))
+            DeleteImageFromServer(file.XRay);
+
+        // ✅ EF Core will delete PatientImages from DB automatically (cascade)
         _dbContext.PatientFiles.Remove(file);
         await _dbContext.SaveChangesAsync();
 
         return Ok(new { Message = "File deleted successfully" });
+    }
+
+    // ✅ Add this helper method to DashboardController
+    private void DeleteImageFromServer(string? imageUrl)
+    {
+        if (string.IsNullOrEmpty(imageUrl)) return;
+
+        try
+        {
+            var fileName = Path.GetFileName(new Uri(imageUrl).LocalPath);
+            var webRoot = _env.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+            var fullPath = Path.Combine(webRoot, "Images", fileName);
+
+            if (System.IO.File.Exists(fullPath))
+                System.IO.File.Delete(fullPath);
+        }
+        catch { }
     }
 
     // ===============================
