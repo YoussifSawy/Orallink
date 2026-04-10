@@ -13,7 +13,15 @@ namespace Oralink.Services
         public DbSet<DeadlineSettings> DeadlineSettings { get; set; }
 
         public DbSet<Notification> Notifications { get; set; }
+        ///
+
+
+        //----------//
+        public DbSet<TreatmentStep> TreatmentSteps { get; set; }
+        //----///
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
+
 
 
 {
@@ -47,6 +55,21 @@ namespace Oralink.Services
                 IsEnabled = false,
                 DeadlineDate = null
             });
+            //--------//
+            modelBuilder.Entity<TreatmentStep>()
+    .HasOne(t => t.PatientFile)
+    .WithMany(f => f.TreatmentSteps)
+    .HasForeignKey(t => t.FileId)
+    .OnDelete(DeleteBehavior.Cascade);
+            //--------//
+
+            //------//
+            modelBuilder.Entity<TreatmentStep>()
+    .Property(t => t.Date)
+    .HasConversion(
+        v => v.ToDateTime(TimeOnly.MinValue),
+        v => DateOnly.FromDateTime(v)
+    );
         }
     }
 }

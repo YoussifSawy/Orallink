@@ -46,6 +46,6 @@ namespace Oralink.DTOs
         public string ?DentalHistory { get; set; }    // JSON
         public string ?DepartmentData { get; set; }   // JSON
 
-        public string? TreatmentProcedures { get; set; }
+   //     public string? TreatmentProcedures { get; set; }
     }
 }

@@ -215,9 +215,6 @@ namespace Oralink.Migrations
                     b.Property<DateTime?>("SubmittedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("TreatmentProcedures")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("XRay")
                         .HasColumnType("nvarchar(max)");
 
@@ -252,6 +249,48 @@ namespace Oralink.Migrations
                     b.HasIndex("FileId");
 
                     b.ToTable("PatientImages");
+                });
+
+            modelBuilder.Entity("Oralink.Models.TreatmentStep", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("FileId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("RejectionReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("StepNumber")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FileId");
+
+                    b.ToTable("TreatmentSteps");
                 });
 
             modelBuilder.Entity("User", b =>
@@ -323,9 +362,22 @@ namespace Oralink.Migrations
                     b.Navigation("PatientFile");
                 });
 
+            modelBuilder.Entity("Oralink.Models.TreatmentStep", b =>
+                {
+                    b.HasOne("Oralink.Models.PatientFiles", "PatientFile")
+                        .WithMany("TreatmentSteps")
+                        .HasForeignKey("FileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PatientFile");
+                });
+
             modelBuilder.Entity("Oralink.Models.PatientFiles", b =>
                 {
                     b.Navigation("PatientImages");
+
+                    b.Navigation("TreatmentSteps");
                 });
 
             modelBuilder.Entity("User", b =>

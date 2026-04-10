@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Oralink.DTOs.TreatmentSteps;
 using Oralink.Models;
 
 namespace Oralink.Services
@@ -12,7 +13,12 @@ namespace Oralink.Services
             _db = db;
         }
 
-        public async Task<long> Create(int studentId, PatientFiles patientFile, List<string> preImageUrls, List<string> postImageUrls)
+        /* public async Task<long> Create(int studentId, PatientFiles patientFile, List<string> preImageUrls, List<string> postImageUrls,
+     CreateStepDto firstStep)
+         {*/
+
+        public async Task<long> Create(int studentId, PatientFiles patientFile,
+    List<string> preImageUrls, List<string> postImageUrls, CreateStepDto firstStep)
         {
             patientFile.StudentId = studentId;
             patientFile.CreationDate = DateTime.UtcNow;
@@ -45,6 +51,19 @@ namespace Oralink.Services
                     ImageType = "Post"
                 });
             }
+            //------//
+            _db.TreatmentSteps.Add(new TreatmentStep
+            {
+                FileId = patientFile.FileId,
+                Title = firstStep.Title,
+                Description = firstStep.Description,
+                Date = firstStep.Date,
+                Status = "pending",
+                CreatedAt = DateTime.UtcNow
+            });
+
+            //------//
+
 
             await _db.SaveChangesAsync();
             return patientFile.FileId;
@@ -86,7 +105,9 @@ namespace Oralink.Services
             existing.DepartmentData = patientFile.DepartmentData;
             existing.MedicalHistory = patientFile.MedicalHistory;
             existing.DentalHistory = patientFile.DentalHistory;
-            existing.TreatmentProcedures = patientFile.TreatmentProcedures;
+            //-------//
+           // existing.TreatmentProcedures = patientFile.TreatmentProcedures;
+           //--------//
 
             // ===== Handle Pre Images =====
 
@@ -220,5 +241,82 @@ namespace Oralink.Services
         {
             return await _db.DeadlineSettings.FirstOrDefaultAsync();
         }
+        //-----//
+        public async Task<(bool success, string error, StepResponseDto? step)>
+    AddTreatmentStepAsync(long fileId, int studentId, CreateStepDto dto)
+        {
+            
+            var file = await _db.PatientFiles
+                .Include(f => f.TreatmentSteps)
+                .FirstOrDefaultAsync(f => f.FileId == fileId
+                                       && f.StudentId == studentId
+                                       && !f.IsSubmitted);
+
+            if (file == null)
+                return (false, "File not found or already submitted", null);
+
+           
+            var lastStep = file.TreatmentSteps
+                .OrderByDescending(s => s.CreatedAt)
+                .FirstOrDefault();
+
+            
+            if (lastStep != null && lastStep.Status == "pending")
+                return (false,
+                    "Cannot add a new step while the current step is still pending. Wait for supervisor approval.",
+                    null);
+
+           
+            var approvedCount = file.TreatmentSteps
+                .Count(s => s.Status == "approved");
+
+            var newStep = new TreatmentStep
+            {
+                FileId = fileId,
+                Title = dto.Title,
+                Description = dto.Description,
+                Date = dto.Date,
+                Status = "pending",
+                CreatedAt = DateTime.UtcNow
+               
+            };
+
+            _db.TreatmentSteps.Add(newStep);
+            await _db.SaveChangesAsync();
+
+            return (true, "", new StepResponseDto
+            {
+                Id = newStep.Id,
+                FileId = newStep.FileId,
+                Title = newStep.Title,
+                Description = newStep.Description,
+                Date = newStep.Date,
+                Status = newStep.Status,
+                StepNumber = null, // لسه pending
+                CreatedAt = newStep.CreatedAt
+            });
+        }
+        //------//
+        public async Task<List<StepResponseDto>> GetStepsAsync(long fileId)
+        {
+            return await _db.TreatmentSteps
+                .Where(s => s.FileId == fileId)
+                .OrderBy(s => s.CreatedAt)
+                .Select(s => new StepResponseDto
+                {
+                    Id = s.Id,
+                    FileId = s.FileId,
+                    Title = s.Title,
+                    Description = s.Description,
+                    Date = s.Date,
+                    Status = s.Status,
+                    RejectionReason = s.RejectionReason,
+                    StepNumber = s.StepNumber,
+                    CreatedAt = s.CreatedAt
+                })
+                .ToListAsync();
+        }
+        //-----//
+
     }
 }

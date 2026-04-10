@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Oralink.DTOs.TreatmentSteps;
+
+using System.ComponentModel.DataAnnotations;
 
 namespace Oralink.DTOs
 {
@@ -46,7 +48,17 @@ namespace Oralink.DTOs
         public string ?DepartmentData { get; set; }  // JSON
         public string ?MedicalHistory { get; set; }  // JSON
         public string ?DentalHistory { get; set; }   // JSON
-        public string? TreatmentProcedures { get; set; }
+    // public string? TreatmentProcedures { get; set; }
+     //------//
+
+        [Required(ErrorMessage = "Treatment step is required")]
+        public CreateStepDto TreatmentStep { get; set; }
+
+
+
+
+
+        //----//
         public bool? IsSubmitted { get; set; }       // حالة إرسال الملف
     }
 }

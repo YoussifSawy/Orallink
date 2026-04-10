@@ -181,7 +181,7 @@ public class DashboardController : ControllerBase
             file.DepartmentData,
             file.MedicalHistory,
             file.DentalHistory,
-            file.TreatmentProcedures,
+          //  file.TreatmentProcedures,
             CreationDate = file.CreationDate,
             file.AiGrade,
             file.DoctorGrade,

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Oralink.DTOs;
+using Oralink.DTOs.TreatmentSteps;
 using Oralink.Models;
 using Oralink.Services;
 using System.Runtime.InteropServices;
@@ -100,12 +101,12 @@ namespace Oralink.Controllers
                 DepartmentData = dto.DepartmentData,
                 MedicalHistory = dto.MedicalHistory,
                 DentalHistory = dto.DentalHistory,
-                TreatmentProcedures = dto.TreatmentProcedures ?? "",
+            //    TreatmentProcedures = dto.TreatmentProcedures ?? "",
                 CreationDate = DateTime.UtcNow,
                 IsSubmitted = false
             };
 
-            var fileId = await _service.Create(studentId, patientFile, preImageUrls, postImageUrls);
+            var fileId = await _service.Create(studentId, patientFile, preImageUrls, postImageUrls, dto.TreatmentStep);
 
             return Ok(new
             {
@@ -113,9 +114,53 @@ namespace Oralink.Controllers
                 FileId = fileId,
                 StudentId = patientFile.StudentId,
                 PatientName = patientFile.PatientName,
-                CreationDate = patientFile.CreationDate
+                CreationDate = patientFile.CreationDate,
+                FirstStep = new          
+                {
+                    dto.TreatmentStep.Title,
+                    dto.TreatmentStep.Description,
+                    dto.TreatmentStep.Date,
+                    Status = "pending"
+                }
+
+            });
+        }//---------//
+         // ========================= ADD TREATMENT STEP =========================
+        [HttpPost("{fileId:long}/add-step")]
+        public async Task<IActionResult> AddStep(long fileId,
+            [FromBody] CreateStepDto dto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState.Values
+                    .SelectMany(v => v.Errors)
+                    .Select(e => e.ErrorMessage));
+
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier),
+                out var studentId))
+                return Unauthorized(new { Message = "Invalid token" });
+
+            var (success, error, step) = await _service
+                .AddTreatmentStepAsync(fileId, studentId, dto);
+
+            if (!success)
+                return BadRequest(new { Message = error });
+
+            return Ok(new
+            {
+                Message = "Step added successfully, waiting for supervisor approval",
+                Step = step
             });
         }
+
+        // ========================= GET STEPS =========================
+        [HttpGet("{fileId:long}/steps")]
+        [Authorize(Roles = "Student,Supervisor,Doctor,Head of Department")]
+        public async Task<IActionResult> GetSteps(long fileId)
+        {
+            var steps = await _service.GetStepsAsync(fileId);
+            return Ok(steps);
+        }
+        //---//
 
         // ========================= UPDATE =========================
         [HttpPut("{fileId:long}/update")]
@@ -241,7 +286,7 @@ namespace Oralink.Controllers
                 DepartmentData = dto.DepartmentData,
                 MedicalHistory = dto.MedicalHistory,
                 DentalHistory = dto.DentalHistory,
-                TreatmentProcedures = dto.TreatmentProcedures
+              //  TreatmentProcedures = dto.TreatmentProcedures
             };
 
             var updated = await _service.Update(
@@ -345,7 +390,7 @@ namespace Oralink.Controllers
                 file.DepartmentData,
                 file.MedicalHistory,
                 file.DentalHistory,
-                file.TreatmentProcedures,
+               // file.TreatmentProcedures,
                 CreationDate = file.CreationDate,
                 file.AiGrade,
                 file.DoctorGrade,

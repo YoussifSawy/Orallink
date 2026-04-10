@@ -54,7 +54,11 @@ namespace Oralink.Models
         public string? MedicalHistory { get; set; }   // JSON
         public string? DentalHistory { get; set; }    // JSON
 
-        public string? TreatmentProcedures { get; set; }
+        // public string? TreatmentProcedures { get; set; }
+        //--------//
+        public ICollection<TreatmentStep> TreatmentSteps { get; set; }
+     = new List<TreatmentStep>();
+
         public DateTime CreationDate { get; set; }
 
         [Range(0, 100)]
