@@ -164,6 +164,7 @@ namespace Oralink.Controllers
                         Status = s.Status,
                         RejectionReason = s.RejectionReason,
                         StepNumber = s.StepNumber,
+                        SupervisorName = s.SupervisorName, 
                         CreatedAt = s.CreatedAt
                     }).ToList(),
                 CreationDate = file.CreationDate,
@@ -205,6 +206,7 @@ namespace Oralink.Controllers
                     StudentName = f.Student.Name,
                     LastProcedureName = lastStep?.Title ?? "No procedure",
                     LastProcedureStatus = lastStep?.Status ?? "none",
+                    LastProcedureSupervisorName = lastStep?.SupervisorName,
                     ApprovedStepsCount = approvedCount,
                     TotalStepsCount = f.TreatmentSteps.Count
                 };
@@ -286,8 +288,16 @@ namespace Oralink.Controllers
                     Message = $"This step is already {step.Status} and cannot be modified"
                 });
 
+
+            var supervisorName = User.FindFirst(
+    System.Security.Claims.ClaimTypes.Name)?.Value;
+
             step.Status = dto.Status;
             step.RejectionReason = dto.RejectionReason;
+            step.SupervisorName = supervisorName;
+
+            
+
 
             if (dto.Status == "approved")
             {
@@ -297,12 +307,11 @@ namespace Oralink.Controllers
                 step.StepNumber = approvedCount + 1;
             }
 
+
             await _dbContext.SaveChangesAsync();
 
             
-            var supervisorName = User.FindFirst(
-                System.Security.Claims.ClaimTypes.Name)?.Value;
-
+           
             if (dto.Status == "approved")
             {
                 await _notificationService.SendAsync(
@@ -333,7 +342,8 @@ namespace Oralink.Controllers
                 StepTitle = step.Title,
                 Status = step.Status,
                 StepNumber = step.StepNumber,
-                RejectionReason = step.RejectionReason
+                RejectionReason = step.RejectionReason,
+                SupervisorName = supervisorName 
             });
         }
     }

@@ -30,7 +30,12 @@ namespace Oralink.Models
         
         public int? StepNumber { get; set; }
 
+
+        public string? SupervisorName { get; set; }
+
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+
 
         // Navigation
         public PatientFiles PatientFile { get; set; }

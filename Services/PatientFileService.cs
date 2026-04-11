@@ -200,6 +200,7 @@ namespace Oralink.Services
         {
             return await _db.PatientFiles
                 .Include(f => f.PatientImages)
+                 .Include(f => f.TreatmentSteps) 
                 .FirstOrDefaultAsync(f => f.FileId == fileId && f.StudentId == studentId);
         }
 
@@ -292,7 +293,7 @@ namespace Oralink.Services
                 Description = newStep.Description,
                 Date = newStep.Date,
                 Status = newStep.Status,
-                StepNumber = null, // لسه pending
+                StepNumber = null, 
                 CreatedAt = newStep.CreatedAt
             });
         }
@@ -312,6 +313,7 @@ namespace Oralink.Services
                     Status = s.Status,
                     RejectionReason = s.RejectionReason,
                     StepNumber = s.StepNumber,
+                    SupervisorName = s.SupervisorName, // ✅ add this
                     CreatedAt = s.CreatedAt
                 })
                 .ToListAsync();

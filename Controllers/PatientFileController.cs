@@ -379,26 +379,39 @@ namespace Oralink.Controllers
                 file.AssociatedSymptoms,
                 file.PreviousTreatment,
                 PrePatientImages = file.PatientImages
-        .Where(i => i.ImageType == "Pre")
-        .Select(i => i.ImageUrl)
-        .ToList(),
+             .Where(i => i.ImageType == "Pre")
+             .Select(i => i.ImageUrl)
+             .ToList(),
                 PostPatientImages = file.PatientImages
-        .Where(i => i.ImageType == "Post")
-        .Select(i => i.ImageUrl)
-        .ToList(),
+             .Where(i => i.ImageType == "Post")
+             .Select(i => i.ImageUrl)
+             .ToList(),
                 file.XRay,
                 file.DepartmentData,
                 file.MedicalHistory,
                 file.DentalHistory,
-               // file.TreatmentProcedures,
+                TreatmentSteps = file.TreatmentSteps
+             .OrderBy(s => s.CreatedAt)
+             .Select(s => new StepResponseDto
+             {
+                 Id = s.Id,
+                 FileId = s.FileId,
+                 Title = s.Title,
+                 Description = s.Description,
+                 Date = s.Date,
+                 Status = s.Status,
+                 RejectionReason = s.RejectionReason,
+                 StepNumber = s.StepNumber,
+                 SupervisorName = s.SupervisorName, 
+                 CreatedAt = s.CreatedAt
+             }).ToList(),
                 CreationDate = file.CreationDate,
                 file.AiGrade,
                 file.DoctorGrade,
                 file.FeedBack,
                 file.IsSubmitted,
-                SubmittedDate = file.SubmittedDate,  // nullable, handled by NullableDateTimeConverter
-                GradedBy = file.GradedBy  
-
+                SubmittedDate = file.SubmittedDate,
+                GradedBy = file.GradedBy
             });
         }
 

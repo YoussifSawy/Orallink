@@ -11,6 +11,7 @@ namespace Oralink.DTOs.TreatmentSteps
         public string Status { get; set; }
         public string? RejectionReason { get; set; }
         public int? StepNumber { get; set; }
+        public string? SupervisorName { get; set; } // ✅ make sure this exists
         public DateTime CreatedAt { get; set; }
     }
 }

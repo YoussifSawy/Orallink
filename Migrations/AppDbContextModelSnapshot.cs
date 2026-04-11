@@ -282,6 +282,9 @@ namespace Oralink.Migrations
                     b.Property<int?>("StepNumber")
                         .HasColumnType("int");
 
+                    b.Property<string>("SupervisorName")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");

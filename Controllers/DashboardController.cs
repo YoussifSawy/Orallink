@@ -137,7 +137,9 @@ public class DashboardController : ControllerBase
     {
         var file = await _dbContext.PatientFiles
       .Include(f => f.Student)
-      .Include(f => f.PatientImages) 
+      .Include(f => f.PatientImages)
+      .Include(f => f.TreatmentSteps) 
+
       .FirstOrDefaultAsync(f => f.FileId == id && f.IsSubmitted);
 
         if (file == null)
@@ -181,7 +183,23 @@ public class DashboardController : ControllerBase
             file.DepartmentData,
             file.MedicalHistory,
             file.DentalHistory,
-          //  file.TreatmentProcedures,
+           //--//
+            TreatmentSteps = file.TreatmentSteps
+            .OrderBy(s => s.CreatedAt)
+            .Select(s => new
+            {
+                s.Id,
+                s.Title,
+                s.Description,
+                s.Date,
+                s.Status,
+                s.RejectionReason,
+                s.StepNumber,
+                s.SupervisorName,
+                s.CreatedAt
+            }).ToList(),
+            //--//
+          
             CreationDate = file.CreationDate,
             file.AiGrade,
             file.DoctorGrade,
