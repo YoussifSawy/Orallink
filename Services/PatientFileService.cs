@@ -59,6 +59,7 @@ namespace Oralink.Services
                 Description = firstStep.Description,
                 Date = firstStep.Date,
                 Status = "pending",
+                StepNumber=1,
                 CreatedAt = DateTime.UtcNow
             });
 
@@ -243,8 +244,7 @@ namespace Oralink.Services
             return await _db.DeadlineSettings.FirstOrDefaultAsync();
         }
         //-----//
-        public async Task<(bool success, string error, StepResponseDto? step)>
-    AddTreatmentStepAsync(long fileId, int studentId, CreateStepDto dto)
+        public async Task<(bool success, string error, StepResponseDto? step)> AddTreatmentStepAsync(long fileId, int studentId, CreateStepDto dto)
         {
             
             var file = await _db.PatientFiles
@@ -267,9 +267,9 @@ namespace Oralink.Services
                     "Cannot add a new step while the current step is still pending. Wait for supervisor approval.",
                     null);
 
-           
+
             var approvedCount = file.TreatmentSteps
-                .Count(s => s.Status == "approved");
+    .Count(s => s.Status == "approved");
 
             var newStep = new TreatmentStep
             {
@@ -278,8 +278,8 @@ namespace Oralink.Services
                 Description = dto.Description,
                 Date = dto.Date,
                 Status = "pending",
+                StepNumber = approvedCount + 1, // ✅ use the variable you calculated
                 CreatedAt = DateTime.UtcNow
-               
             };
 
             _db.TreatmentSteps.Add(newStep);
@@ -293,7 +293,7 @@ namespace Oralink.Services
                 Description = newStep.Description,
                 Date = newStep.Date,
                 Status = newStep.Status,
-                StepNumber = null, 
+                StepNumber = newStep.StepNumber, // ✅ was null before
                 CreatedAt = newStep.CreatedAt
             });
         }

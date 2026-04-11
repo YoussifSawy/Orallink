@@ -281,13 +281,6 @@ namespace Oralink.Controllers
                     Message = "Can only review the last step"
                 });
 
-           
-            if (step.Status != "pending")
-                return BadRequest(new
-                {
-                    Message = $"This step is already {step.Status} and cannot be modified"
-                });
-
 
             var supervisorName = User.FindFirst(
     System.Security.Claims.ClaimTypes.Name)?.Value;
@@ -296,14 +289,12 @@ namespace Oralink.Controllers
             step.RejectionReason = dto.RejectionReason;
             step.SupervisorName = supervisorName;
 
-            
-
-
             if (dto.Status == "approved")
             {
                 var approvedCount = await _dbContext.TreatmentSteps
-                    .CountAsync(s => s.FileId == step.FileId
-                                  && s.Status == "approved");
+    .CountAsync(s => s.FileId == step.FileId
+                  && s.Status == "approved"
+                  && s.Id != stepId); // exclude current step
                 step.StepNumber = approvedCount + 1;
             }
 
