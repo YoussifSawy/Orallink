@@ -164,7 +164,7 @@ namespace Oralink.Controllers
             _engine = new ExpertSystemEngine();
         }
 
-        [HttpGet("{fileId:long}")]
+        [HttpGet("${fileId:long}")]
         public async Task<IActionResult> AnalyzePatient(long fileId)
         {
             if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var studentId))
