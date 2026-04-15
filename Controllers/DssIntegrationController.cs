@@ -176,7 +176,7 @@ namespace Oralink.Controllers
 
             return Ok(new DssFinalResponse
             {
-                Patient = new DssPatientDto { Name = file.PatientName }, 
+                Patient = new DssPatientDto { Name = file.PatientName },
                 Diagnosis = new DssDiagnosisDto { Title = rawResult.PrimaryDiagnosis, Explanation = BuildExplanation(rawResult.PrimaryDiagnosis, chart, horizontalBoneLoss) },
                 Justification = string.Join(" ", rawResult.Reasons),
                 RecommendedTreatment = rawResult.TreatmentPlan.Split('|').Select(s => s.Trim()).ToList()
@@ -190,13 +190,13 @@ namespace Oralink.Controllers
         private static bool CheckBopInSurfaces(JsonNode? node)
         {
             if (node == null) return false;
-            
+
             if (node is JsonValue)
             {
                 string val = node.ToString().Trim().ToLower();
                 return val == "yes" || val == "true" || val == "1" || (int.TryParse(val, out int b) && b > 0);
             }
-           
+
             foreach (var surface in new[] { "mb", "b", "db", "ml", "l", "dl", "MB", "B", "DB", "ML", "L", "DL" })
             {
                 string val = node[surface]?.ToString()?.Trim()?.ToLower() ?? "";
