@@ -99,7 +99,10 @@ namespace Oralink.Controllers
 
         private void DiagnoseMucogingivalDeformity(EngineResult result, DepartmentDataDto input)
         {
-            var worstTooth = input.Chart.Where(t => t.BuccalRecession > 0).OrderByDescending(t => t.BuccalRecession).First();
+            var worstTooth = input.Chart.Where(t => t.BuccalRecession > 0).OrderByDescending(t => t.BuccalRecession).FirstOrDefault();
+
+            if (worstTooth == null) return;
+
             string rtClass = "RT1";
 
             if (worstTooth.MaxInterproximalCAL == 0)
@@ -110,26 +113,27 @@ namespace Oralink.Controllers
                 rtClass = "RT3";
 
             result.PrimaryDiagnosis = $"Mucogingival Deformity - Gingival Recession ({rtClass})";
-            result.Reasons.Add($"Detected gingival recession ({worstTooth.BuccalRecession}mm) at tooth #{worstTooth.ToothNumber} with no active periodontitis.");
+            // حماية عشان لو رقم السن مش موجود ميكتبش 0
+            string toothInfo = worstTooth.ToothNumber > 0 ? $" at tooth #{worstTooth.ToothNumber}" : "";
+            result.Reasons.Add($"Detected gingival recession ({worstTooth.BuccalRecession}mm){toothInfo} with no active periodontitis.");
 
             if (rtClass == "RT1") result.Reasons.Add("RT1: No interproximal attachment loss detected.");
             else if (rtClass == "RT2") result.Reasons.Add($"RT2: Interproximal CAL ({worstTooth.MaxInterproximalCAL}mm) is ≤ Buccal CAL ({worstTooth.BuccalCAL}mm).");
             else result.Reasons.Add($"RT3: Interproximal CAL ({worstTooth.MaxInterproximalCAL}mm) is > Buccal CAL ({worstTooth.BuccalCAL}mm).");
 
             var treatment = new List<string> {
-                "Identification and elimination of traumatic brushing habits",
-                "Modify brushing technique (e.g., Roll method or ultra-soft brush)",
+                "Modify brushing technique",
                 "Desensitizing agents if dentin hypersensitivity is present",
                 "Polishing"
             };
 
             if (rtClass != "RT3")
             {
-                treatment.Add("Consider Mucogingival Surgery (e.g., Connective Tissue Graft - CTG) for root coverage");
+                treatment.Add("Consider Mucogingival Surgery for root coverage");
             }
             else
             {
-                treatment.Add("Surgical root coverage is unpredictable (RT3); focus on maintenance and preventing further loss");
+                treatment.Add("Surgical root coverage is unpredictable (RT3); focus on maintenance");
             }
 
             result.TreatmentPlan = string.Join("|", treatment);
@@ -137,7 +141,7 @@ namespace Oralink.Controllers
 
         private void DiagnosePeriodontitis(EngineResult result, DepartmentDataDto input, int maxPD)
         {
-            int maxCAL = input.Chart.Max(t => Math.Max(t.MaxInterproximalCAL, t.BuccalCAL));
+            int maxCAL = input.Chart.Any() ? input.Chart.Max(t => Math.Max(t.MaxInterproximalCAL, t.BuccalCAL)) : 0;
             bool hasCriticalMobility = input.Chart.Any(t => t.Mobility >= 2);
             string stage = "Stage I";
             string grade = "Grade B";
@@ -158,20 +162,18 @@ namespace Oralink.Controllers
             var treatment = new List<string> {
                 "Personalized Oral Hygiene Instructions (OHI)",
                 "Phase I: Supragingival & Subgingival scaling and root planing (SRP)",
-                "Risk factor management (Smoking cessation, Diabetes control if applicable)",
                 "Polishing & Fluoride application",
                 "Re-evaluation in 4-6 weeks"
             };
 
             if (stage == "Stage III" || stage == "Stage IV")
             {
-                treatment.Add("Phase II: Consider Periodontal Access Flap Surgery or Regenerative Therapy for residual pockets ≥ 5mm");
+                treatment.Add("Phase II: Consider Periodontal Surgery for residual pockets ≥ 5mm");
             }
 
             if (stage == "Stage IV")
             {
                 treatment.Add("Occlusal adjustment / Splinting for mobile teeth");
-                treatment.Add("Multidisciplinary prosthodontic consultation for complex rehabilitation");
             }
 
             result.TreatmentPlan = string.Join("|", treatment);
@@ -182,22 +184,28 @@ namespace Oralink.Controllers
             if (maxPD > 3)
             {
                 result.PrimaryDiagnosis = "Gingival Enlargement / Pseudo-pockets";
-                result.Reasons.Add($"Probing depth {maxPD}mm with no bone loss.");
-                result.TreatmentPlan = "OHI & Motivation|Evaluate systemic causes of enlargement|Supragingival scaling|Polishing|Re-evaluation in 2-4 weeks";
+                result.Reasons.Add($"Probing depth {maxPD}mm with no radiographic bone loss.");
+                result.TreatmentPlan = "Evaluate systemic causes of enlargement|Supragingival scaling|Polishing|Follow up";
                 return;
             }
 
             if (bopPercentage < 10)
             {
                 result.PrimaryDiagnosis = "Clinical Periodontal Health";
-                result.Reasons.Add($"BOP {bopPercentage:F1}% (< 10%) - Healthy.");
-                result.TreatmentPlan = "Reinforce OHI|Routine maintenance every 6 months";
+                result.Reasons.Add($"BOP {bopPercentage:F1}% (< 10%) — within healthy threshold.");
+                result.TreatmentPlan = "Maintain routine oral hygiene|Follow up";
+            }
+            else if (bopPercentage <= 30)
+            {
+                result.PrimaryDiagnosis = "Localized Plaque-Induced Gingivitis";
+                result.Reasons.Add($"BOP {bopPercentage:F1}% (10–30%) — localized inflammation.");
+                result.TreatmentPlan = "Supragingival scaling (Full arch)|Polishing|Follow up";
             }
             else
             {
-                result.PrimaryDiagnosis = bopPercentage <= 30 ? "Localized Plaque-Induced Gingivitis" : "Generalized Plaque-Induced Gingivitis";
-                result.Reasons.Add($"BOP {bopPercentage:F1}%.");
-                result.TreatmentPlan = "OHI & Motivation|Supragingival scaling (Full arch)|Correction of plaque-retentive factors|Polishing|Re-evaluation in 2-4 weeks";
+                result.PrimaryDiagnosis = "Generalized Plaque-Induced Gingivitis";
+                result.Reasons.Add($"BOP {bopPercentage:F1}% (> 30%) — generalized inflammation.");
+                result.TreatmentPlan = "Supragingival scaling (Full arch)|Polishing|Follow up";
             }
         }
     }
@@ -284,9 +292,17 @@ namespace Oralink.Controllers
                 int dlCal = ParseInt(pdNode?["dl"]?.ToString()) + ParseInt(recNode?["dl"]?.ToString());
                 int maxInterproximalCal = Math.Max(Math.Max(mbCal, dbCal), Math.Max(mlCal, dlCal));
 
+                // حماية رقم السن
+                int toothNum = 0;
+                if (toothNode?["toothNumber"] != null)
+                {
+                    // السن ممكن يتبعت كـ string أو int
+                    int.TryParse(toothNode["toothNumber"]?.ToString(), out toothNum);
+                }
+
                 chart.Add(new ToothData
                 {
-                    ToothNumber = ParseInt(toothNode?["toothNumber"]?.ToString()),
+                    ToothNumber = toothNum,
                     ProbingDepth = maxProbing,
                     Recession = maxRecession,
                     BleedingOnProbing = hasBop,
@@ -315,16 +331,20 @@ namespace Oralink.Controllers
 
             var rawResult = _engine.AnalyzeCase(dtoInput);
 
+            string safeTitle = string.IsNullOrWhiteSpace(rawResult.PrimaryDiagnosis) ? "Unknown Diagnosis" : rawResult.PrimaryDiagnosis;
+            string safeJustification = string.IsNullOrWhiteSpace(string.Join(" ", rawResult.Reasons)) ? "No justification provided." : string.Join(" ", rawResult.Reasons);
+            var safeTreatment = string.IsNullOrWhiteSpace(rawResult.TreatmentPlan) ? new List<string> { "Consult Specialist" } : rawResult.TreatmentPlan.Split('|').Select(s => s.Trim()).ToList();
+
             return Ok(new DssFinalResponse
             {
                 Patient = new DssPatientDto { Name = file.PatientName ?? "Unknown" },
                 Diagnosis = new DssDiagnosisDto
                 {
-                    Title = rawResult.PrimaryDiagnosis,
-                    Explanation = BuildExplanation(rawResult.PrimaryDiagnosis, chart, horizontalBoneLoss)
+                    Title = safeTitle,
+                    Explanation = BuildExplanation(safeTitle, chart, horizontalBoneLoss)
                 },
-                Justification = string.Join(" ", rawResult.Reasons),
-                RecommendedTreatment = rawResult.TreatmentPlan.Split('|').Select(s => s.Trim()).ToList()
+                Justification = safeJustification,
+                RecommendedTreatment = safeTreatment
             });
         }
 
@@ -375,7 +395,8 @@ namespace Oralink.Controllers
         private static string BuildExplanation(string diagnosis, List<ToothData> chart, bool hbl)
         {
             double bop = chart.Count(t => t.BleedingOnProbing) * 100.0 / chart.Count;
-            return $"Analysis of {chart.Count} teeth shows max PD {chart.Max(t => t.ProbingDepth)}mm and BOP {bop:F1}%. Bone loss: {(hbl ? "present" : "absent")}. Consistent with {diagnosis}.";
+            int maxPd = chart.Any() ? chart.Max(t => t.ProbingDepth) : 0;
+            return $"Analysis of {chart.Count} teeth shows max PD {maxPd}mm and BOP {bop:F1}%. Bone loss: {(hbl ? "present" : "absent")}. Consistent with {diagnosis}.";
         }
     }
 }
