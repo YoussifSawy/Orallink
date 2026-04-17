@@ -8,5 +8,7 @@ namespace Oralink.Models
         public int Id { get; set; }
         public bool IsEnabled { get; set; }
         public DateTime? DeadlineDate { get; set; }
+        public bool IsAllowed { get; set; } // true = late submissions allowed
+
     }
 }

@@ -20,6 +20,6 @@ public interface IPatientFileService
     AddTreatmentStepAsync(long fileId, int studentId, CreateStepDto dto);
     Task<List<StepResponseDto>> GetStepsAsync(long fileId);
 
-
+    Task SetIsLateAsync(long fileId);
     //-------//
 }

@@ -33,6 +33,9 @@ namespace Oralink.Migrations
                     b.Property<DateTime?>("DeadlineDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsAllowed")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsEnabled")
                         .HasColumnType("bit");
 
@@ -44,6 +47,7 @@ namespace Oralink.Migrations
                         new
                         {
                             Id = 1,
+                            IsAllowed = false,
                             IsEnabled = false
                         });
                 });
@@ -146,6 +150,9 @@ namespace Oralink.Migrations
 
                     b.Property<string>("GradedBy")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsLate")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsSubmitted")
                         .HasColumnType("bit");

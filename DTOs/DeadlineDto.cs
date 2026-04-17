@@ -5,8 +5,8 @@ namespace Oralink.DTOs.Dashboard
     public class DeadlineDto
     {
         public bool IsEnabled { get; set; }
-
-        [DisplayFormat(DataFormatString = "yyyy-MM-dd HH:mm:ss")]
         public string? DeadlineDate { get; set; }
+        public bool IsAllowed { get; set; }
+
     }
 }

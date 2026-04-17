@@ -61,10 +61,10 @@ namespace Oralink.Models
 
         public DateTime CreationDate { get; set; }
 
-        [Range(0, 100)]
+        [Range(0, 10)]
         public double? AiGrade { get; set; }
 
-        [Range(0, 100)]
+        [Range(0, 10)]
         public double? DoctorGrade { get; set; }
 
         public string? FeedBack { get; set; }
@@ -77,5 +77,8 @@ namespace Oralink.Models
         public User Student { get; set; }
 
         public string? GradedBy { get; set; }
+
+        public bool IsLate { get; set; } = false;
+
     }
 }

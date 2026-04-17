@@ -416,7 +416,6 @@ namespace Oralink.Controllers
         }
 
         // ========================= SUBMIT =========================
-        // ========================= SUBMIT =========================
         [HttpPut("{fileId:long}/Submit")]
         public async Task<IActionResult> Submit(long fileId)
         {
@@ -432,6 +431,7 @@ namespace Oralink.Controllers
 
             // ===== Deadline Check =====
             var deadlineSettings = await _service.GetDeadlineSettings();
+            bool isLate = false;
 
             if (deadlineSettings != null && deadlineSettings.IsEnabled && deadlineSettings.DeadlineDate.HasValue)
             {
@@ -439,21 +439,25 @@ namespace Oralink.Controllers
                     ? TimeZoneInfo.FindSystemTimeZoneById("Egypt Standard Time")
                     : TimeZoneInfo.FindSystemTimeZoneById("Africa/Cairo");
 
-                // ✅ DeadlineDate is now UTC — compare directly, no conversion needed
                 if (DateTime.UtcNow > deadlineSettings.DeadlineDate.Value)
                 {
-                    // Convert UTC → Egypt just for the error message
-                    var deadlineEgypt = TimeZoneInfo.ConvertTimeFromUtc(
-                        deadlineSettings.DeadlineDate.Value,
-                        egyptTimeZone
-                    );
-
-                    return BadRequest(new
+                    if (!deadlineSettings.IsAllowed)
                     {
-                        Message = $"Submission deadline has passed. The deadline was {deadlineEgypt:yyyy-MM-dd HH:mm:ss} (Egypt Time)."
-                    });
+                        // Blocked: late submissions not permitted
+                        var deadlineEgypt = TimeZoneInfo.ConvertTimeFromUtc(
+                            deadlineSettings.DeadlineDate.Value, egyptTimeZone);
+
+                        return BadRequest(new
+                        {
+                            Message = $"Submission deadline has passed. The deadline was {deadlineEgypt:yyyy-MM-dd HH:mm:ss} (Egypt Time)."
+                        });
+                    }
+
+                    // Allowed but late
+                    isLate = true;
                 }
             }
+        
 
             // ===== Check Post images =====
             var hasPostImage = file.PatientImages.Any(i => i.ImageType == "Post");
@@ -464,12 +468,20 @@ namespace Oralink.Controllers
 
             if (!submitted)
                 return BadRequest(new { Message = "Failed to submit file." });
-
+            if (isLate)
+            {
+                var fileToUpdate = await _service.GetById(fileId, studentId);
+                fileToUpdate.IsLate = true;
+                await _service.SetIsLateAsync(fileId);
+            }
             var updatedFile = await _service.GetById(fileId, studentId);
 
             return Ok(new
             {
-                Message = "Patient file submitted successfully",
+                Message = isLate
+         ? "Patient file submitted successfully, but this submission is LATE."
+         : "Patient file submitted successfully",
+                IsLate = isLate,
                 FileId = updatedFile.FileId,
                 StudentId = updatedFile.StudentId,
                 PatientName = updatedFile.PatientName,

@@ -10,6 +10,8 @@
         public DateTime? SubmittedDate { get; set; }
         public double? Grade { get; set; }
         public string? Feedback { get; set; }
+        public bool IsLate { get; set; }
+
 
     }
 }

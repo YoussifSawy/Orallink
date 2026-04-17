@@ -170,6 +170,7 @@ public class DashboardController : ControllerBase
             file.RelievingFactors,
             file.LocationAndRadiation,
             file.AssociatedSymptoms,
+            file.IsLate,// ✅ add this
             file.PreviousTreatment,
             PrePatientImages = file.PatientImages
                 .Where(i => i.ImageType == "Pre")
@@ -276,13 +277,38 @@ public class DashboardController : ControllerBase
             CreationDate = f.CreationDate,
             SubmittedDate = f.SubmittedDate,
             Grade = f.DoctorGrade,
-            Feedback = f.FeedBack
+            Feedback = f.FeedBack,
+            IsLate = f.IsLate  // ✅ add this
 
         });
 
         return Ok(result);
     }
 
+    [HttpGet("files/late")]
+    [Authorize(Roles = "Head of Department")]
+    public async Task<IActionResult> GetLateFiles()
+    {
+        var files = await _dbContext.PatientFiles
+            .Where(f => f.IsSubmitted && f.IsLate)
+            .Include(f => f.Student)
+            .ToListAsync();
+
+        var result = files.Select(f => new AllFilesDto
+        {
+            StudentId = f.StudentId,
+            FileId = (int)f.FileId,
+            StudentName = f.Student.Name,
+            PatientName = f.PatientName,
+            CreationDate = f.CreationDate,
+            SubmittedDate = f.SubmittedDate,
+            Grade = f.DoctorGrade,
+            Feedback = f.FeedBack,
+            IsLate = f.IsLate
+        });
+
+        return Ok(result);
+    }
     // ===============================
     // Files status count
     // ===============================
@@ -411,8 +437,8 @@ public class DashboardController : ControllerBase
 
             // Calculate average
             double averageGrade = gradedFiles.Average();
-
-            if (averageGrade >= 60)
+            // In GetPassFailStats()
+            if (averageGrade >= 6)  // was 60
                 passCount++;
             else
                 failCount++;
@@ -443,11 +469,11 @@ public class DashboardController : ControllerBase
 
         var distribution = new
         {
-            count0to59 = studentAverages.Count(s => s.Average >= 0 && s.Average <= 59),
-            count60to69 = studentAverages.Count(s => s.Average >= 60 && s.Average <= 69),
-            count70to79 = studentAverages.Count(s => s.Average >= 70 && s.Average <= 79),
-            count80to89 = studentAverages.Count(s => s.Average >= 80 && s.Average <= 89),
-            count90to100 = studentAverages.Count(s => s.Average >= 90 && s.Average <= 100)
+            // In GetGradeDistribution()
+            count0to5 = studentAverages.Count(s => s.Average >= 0 && s.Average < 6),
+            count6to7 = studentAverages.Count(s => s.Average >= 6 && s.Average < 8),
+            count8to9 = studentAverages.Count(s => s.Average >= 8 && s.Average < 10),
+            count10 = studentAverages.Count(s => s.Average == 10)
         };
 
         return Ok(distribution);
@@ -596,6 +622,7 @@ public class DashboardController : ControllerBase
 
         settings.IsEnabled = dto.IsEnabled;
         settings.DeadlineDate = dto.IsEnabled ? parsedDateUtc : null; // ✅ UTC in DB
+        settings.IsAllowed = dto.IsAllowed; // ✅ add this line
 
         await _dbContext.SaveChangesAsync();
 
@@ -619,7 +646,9 @@ public class DashboardController : ControllerBase
         {
             Message = dto.IsEnabled ? "Deadline set successfully." : "Deadline removed. Students can submit anytime.",
             IsEnabled = settings.IsEnabled,
-            DeadlineDate = settings.DeadlineDate // converter converts UTC → Egypt automatically
+            DeadlineDate = settings.DeadlineDate, // converter converts UTC → Egypt automatically
+            IsAllowed = settings?.IsAllowed ?? false // ✅ add this
+
         });
     }
 

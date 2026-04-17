@@ -318,7 +318,17 @@ namespace Oralink.Services
                 })
                 .ToListAsync();
         }
-        //-----//
 
+        public async Task SetIsLateAsync(long fileId)
+        {
+            var file = await _db.PatientFiles
+                .FirstOrDefaultAsync(f => f.FileId == fileId);
+
+            if (file != null)
+            {
+                file.IsLate = true;
+                await _db.SaveChangesAsync();
+            }
+        }
     }
 }
