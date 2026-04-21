@@ -9,16 +9,15 @@ namespace Oralink.Services
 
         public DbSet<User> Users { get; set; }
         public DbSet<PatientFiles> PatientFiles { get; set; }
-        public DbSet<PatientImages> PatientImages { get; set; } // Add this
+        public DbSet<PatientImages> PatientImages { get; set; } 
         public DbSet<DeadlineSettings> DeadlineSettings { get; set; }
 
         public DbSet<Notification> Notifications { get; set; }
-        ///
+        public DbSet<PasswordResetOtp> PasswordResetOtps { get; set; }
 
 
-        //----------//
         public DbSet<TreatmentStep> TreatmentSteps { get; set; }
-        //----///
+      
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
 

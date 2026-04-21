@@ -20,6 +20,8 @@ builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<IPatientFileService, PatientFileService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<IEmailService, EmailService>();
+
 
 //////////////////////////////////////////////////////////////
 // JWT Authentication
