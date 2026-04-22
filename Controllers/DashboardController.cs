@@ -122,7 +122,8 @@ public class DashboardController : ControllerBase
             CreationDate = f.CreationDate,
             SubmittedDate = f.SubmittedDate,
             Graded = f.DoctorGrade.HasValue,
-            Grade = f.DoctorGrade
+            Grade = f.DoctorGrade,
+            IsLate = f.IsLate
         });
 
         return Ok(result);
@@ -170,7 +171,7 @@ public class DashboardController : ControllerBase
             file.RelievingFactors,
             file.LocationAndRadiation,
             file.AssociatedSymptoms,
-            file.IsLate,// ✅ add this
+            file.IsLate,
             file.PreviousTreatment,
             PrePatientImages = file.PatientImages
                 .Where(i => i.ImageType == "Pre")
@@ -237,7 +238,7 @@ public class DashboardController : ControllerBase
 
         
         var title = "Your file has been corrected";
-        var description = $"Dr. {userName} graded your file. Grade: {dto.Grade}";
+        var description = $"Dr. {userName} graded your file. Grade: {dto.Grade}/10";
 
         await _notificationService.SendAsync(
             studentId: file.StudentId,
@@ -278,7 +279,7 @@ public class DashboardController : ControllerBase
             SubmittedDate = f.SubmittedDate,
             Grade = f.DoctorGrade,
             Feedback = f.FeedBack,
-            IsLate = f.IsLate  // ✅ add this
+            IsLate = f.IsLate  
 
         });
 
@@ -577,7 +578,8 @@ public class DashboardController : ControllerBase
         return Ok(new
         {
             IsEnabled = settings?.IsEnabled ?? false,
-            DeadlineDate = settings?.DeadlineDate  // returns DateTime? → converter formats it
+            DeadlineDate = settings?.DeadlineDate,  // returns DateTime? → converter formats it
+            IsAllowed = settings?.IsAllowed ?? false  
         });
     }
 

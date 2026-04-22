@@ -14,4 +14,7 @@ public class StudentFileDto
     //public string? Grade { get; internal set; }
     public double? Grade { get; set; }   // 👈 نخليها string زي DoctorGrade
 
+    public bool IsLate { get; set; }           // 👈 Boolean
+
+
 }
