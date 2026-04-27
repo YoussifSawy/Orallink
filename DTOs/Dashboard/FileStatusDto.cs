@@ -11,5 +11,7 @@
         public DateTime? SubmittedDate { get; set; }// 👈 نخليه string عشان نتحكم في الفورمات
 
         public double? Grade { get; set; }
+
+        public bool IsLate { get; set; }
     }
 }

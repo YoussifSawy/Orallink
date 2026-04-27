@@ -239,6 +239,7 @@ namespace Oralink.Controllers
                 ProcedureDescription = s.Description,
                 StepDate = s.Date,
                 Status = s.Status,
+                StepNumber = s.StepNumber, 
                 CreatedAt = s.CreatedAt
             });
 

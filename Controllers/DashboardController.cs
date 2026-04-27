@@ -495,7 +495,8 @@ public class DashboardController : ControllerBase
             PatientName = f.PatientName,
             CreationDate = f.CreationDate,
             SubmittedDate = f.SubmittedDate,
-            Grade = f.DoctorGrade
+            Grade = f.DoctorGrade,
+            IsLate = f.IsLate 
         });
 
         return Ok(result);
@@ -517,7 +518,8 @@ public class DashboardController : ControllerBase
             PatientName = f.PatientName,
             CreationDate = f.CreationDate,
             SubmittedDate = f.SubmittedDate,
-            Grade = f.DoctorGrade
+            Grade = f.DoctorGrade,
+            IsLate = f.IsLate
         });
 
         return Ok(result);
