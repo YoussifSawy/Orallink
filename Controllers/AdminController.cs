@@ -355,21 +355,10 @@ namespace Oralink.Controllers
                     ArchivedAt = DateTime.UtcNow
                 });
             }
-
           
             _db.ArchivedFiles.AddRange(archivedFiles);
             await _db.SaveChangesAsync();
 
-            foreach (var file in files)
-            {
-                foreach (var image in file.PatientImages)
-                    DeleteImageFromServer(image.ImageUrl);
-
-                if (!string.IsNullOrEmpty(file.XRay))
-                    DeleteImageFromServer(file.XRay);
-            }
-
-         
             _db.PatientFiles.RemoveRange(files);
             await _db.SaveChangesAsync();
 

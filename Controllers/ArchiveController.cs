@@ -33,6 +33,7 @@ namespace Oralink.Controllers
                     f.StudentName,
                     f.StudentEmail,
                     f.PatientName,
+                    f.Phone,        
                     f.Department,
                     f.DoctorGrade,
                     f.GradedBy,
