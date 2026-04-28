@@ -17,7 +17,9 @@ namespace Oralink.Services
 
 
         public DbSet<TreatmentStep> TreatmentSteps { get; set; }
-      
+
+        public DbSet<ArchivedFile> ArchivedFiles { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
 

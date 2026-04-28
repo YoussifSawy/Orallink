@@ -237,7 +237,7 @@ namespace Oralink.Controllers
                 {
                     var user = await _userService.CreateUser(
                         userItem.Name,
-                        userItem.Email.ToLower(), // 🔥 دا مهم
+                        userItem.Email.ToLower(), 
                         dto.Role,
                         userItem.Password
                     );
@@ -288,13 +288,78 @@ namespace Oralink.Controllers
 
             var studentIds = studentList.Select(s => s.Id).ToList();
 
-            // ===== Get all files with images =====
             var files = await _db.PatientFiles
                 .Include(f => f.PatientImages)
                 .Where(f => studentIds.Contains(f.StudentId))
                 .ToListAsync();
 
-            // ===== Delete images from server =====
+            var archivedFiles = new List<Oralink.Models.ArchivedFile>();
+
+            foreach (var file in files)
+            {
+                var student = studentList.FirstOrDefault(s => s.Id == file.StudentId);
+
+                var preUrls = file.PatientImages
+                    .Where(i => i.ImageType == "Pre")
+                    .Select(i => i.ImageUrl)
+                    .ToList();
+
+                var postUrls = file.PatientImages
+                    .Where(i => i.ImageType == "Post")
+                    .Select(i => i.ImageUrl)
+                    .ToList();
+
+                archivedFiles.Add(new Oralink.Models.ArchivedFile
+                {
+                    OriginalFileId = file.FileId,
+                    StudentId = file.StudentId,
+                    StudentName = student?.Name ?? "",
+                    StudentEmail = student?.Email ?? "",
+                    PatientName = file.PatientName,
+                    Gender = file.Gender,
+                    MaritalStatus = file.MaritalStatus,
+                    BirthDate = file.BirthDate.HasValue
+                        ? file.BirthDate.Value.ToDateTime(TimeOnly.MinValue)
+                        : null,
+                    Occupation = file.Occupation,
+                    Address = file.Address,
+                    Phone = file.Phone,
+                    Department = file.Department,
+                    PhysicianName = file.PhysicianName,
+                    PhysicianPhone = file.PhysicianPhone,
+                    ReasonForVisit = file.ReasonForVisit,
+                    ChiefComplaint = file.ChiefComplaint,
+                    Onset = file.Onset,
+                    Course = file.Course,
+                    Severity = file.Severity,
+                    Distribution = file.Distribution,
+                    PrecipitatingFactors = file.PrecipitatingFactors,
+                    RelievingFactors = file.RelievingFactors,
+                    LocationAndRadiation = file.LocationAndRadiation,
+                    AssociatedSymptoms = file.AssociatedSymptoms,
+                    PreviousTreatment = file.PreviousTreatment,
+                    DepartmentData = file.DepartmentData,
+                    MedicalHistory = file.MedicalHistory,
+                    DentalHistory = file.DentalHistory,
+                    XRay = file.XRay,
+                    PrePatientImages = System.Text.Json.JsonSerializer.Serialize(preUrls),
+                    PostPatientImages = System.Text.Json.JsonSerializer.Serialize(postUrls),
+                    AiGrade = file.AiGrade,
+                    DoctorGrade = file.DoctorGrade,
+                    FeedBack = file.FeedBack,
+                    GradedBy = file.GradedBy,
+                    IsSubmitted = file.IsSubmitted,
+                    IsLate = file.IsLate,
+                    CreationDate = file.CreationDate,
+                    SubmittedDate = file.SubmittedDate,
+                    ArchivedAt = DateTime.UtcNow
+                });
+            }
+
+          
+            _db.ArchivedFiles.AddRange(archivedFiles);
+            await _db.SaveChangesAsync();
+
             foreach (var file in files)
             {
                 foreach (var image in file.PatientImages)
@@ -304,15 +369,17 @@ namespace Oralink.Controllers
                     DeleteImageFromServer(file.XRay);
             }
 
-            // ===== Delete files + images from DB first =====
+         
             _db.PatientFiles.RemoveRange(files);
             await _db.SaveChangesAsync();
 
-            // ===== Then delete students =====
             foreach (var student in studentList)
                 await _userService.DeleteUser(student.Id);
 
-            return Ok(new { Message = $"{studentList.Count} students deleted successfully" });
+            return Ok(new
+            {
+                Message = $"{studentList.Count} students deleted and {archivedFiles.Count} files archived successfully."
+            });
         }
         // ===== Delete image from server =====
         private void DeleteImageFromServer(string? imageUrl)
