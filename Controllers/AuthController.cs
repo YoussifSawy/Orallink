@@ -1,11 +1,12 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore; 
+using Microsoft.EntityFrameworkCore;
 using Oralink.DTOs;
 using Oralink.DTOs.Auth;
 using Oralink.Models;
 using Oralink.Services;
+using System.Net.Mail;
 using System.Security.Claims;
 using System.Text.RegularExpressions;
 
@@ -31,7 +32,7 @@ namespace Oralink.Controllers
             _userService = userService;
             _jwtService = jwtService;
             _logger = logger;
-            _db = db;               
+            _db = db;
             _emailService = emailService;
         }
 
@@ -106,7 +107,7 @@ namespace Oralink.Controllers
             if (user == null)
                 return Ok(new { Message = "If this email exists, an OTP has been sent." });
 
-            
+
             var recentOtp = await _db.PasswordResetOtps
                 .Where(o => o.Email == email && !o.IsUsed)
                 .OrderByDescending(o => o.CreatedAt)
@@ -126,7 +127,7 @@ namespace Oralink.Controllers
             foreach (var old in oldOtps)
                 old.IsUsed = true;
 
-           
+
             var otp = GenerateSecureOtp();
             var otpHash = HashOtp(otp);
 
@@ -141,8 +142,8 @@ namespace Oralink.Controllers
 
             await _db.SaveChangesAsync();
 
-            
-            await _emailService.SendOtpEmailAsync(email, otp);
+            try { await _emailService.SendOtpEmailAsync(email, otp); }
+            catch (SmtpException ex) { }
 
             return Ok(new { Message = "If this email exists, an OTP has been sent." });
         }
